@@ -13,11 +13,11 @@
   },
   "g-6e199972850d": {
     "form": "מִ",
-    "reason": "prefix מ before a maqaf and a number keeps its vowel; project-wide uniform מִ־ (corpus: מִ־40, מִ־14, as בְּ־/לְ־ are uniform)"
+    "reason": "מ before digits is read with the number word: מִ־ here; before a number word that starts with א ה ח ע it is מֵ־, decided per place in batch-s2-02"
   },
   "g-fae074c1cbdb": {
     "form": "מִ",
-    "reason": "prefix before a digit: uniform מִ־ as everywhere else in the corpus (מִ־40, מִ־14 agreed by both voters), not read-aloud מֵ"
+    "reason": "מ before digits is read with the number word: מִ־ here; before a number word that starts with א ה ח ע it is מֵ־, decided per place in batch-s2-02"
   },
   "g-c859b94c0228": {
     "form": "מַאגְמָה",

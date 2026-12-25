@@ -149,10 +149,10 @@ describe('parent data (memory storage)', () => {
   it('settings are one store per profile, with defaults, and merge', () => {
     const a = createProfile('א', 'fox');
     const b = createProfile('ב', 'owl');
-    expect(getSettings(a)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 3 });
+    expect(getSettings(a)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 3, world: 'sea', testDate2: null });
     saveSettings(a, { dailyGoal: 5 });
-    expect(saveSettings(a, { sound: false })).toEqual({ timeMode: 'timed', sound: false, dailyGoal: 5 });
-    expect(getSettings(a)).toEqual({ timeMode: 'timed', sound: false, dailyGoal: 5 });
+    expect(saveSettings(a, { sound: false })).toEqual({ timeMode: 'timed', sound: false, dailyGoal: 5, world: 'sea', testDate2: null });
+    expect(getSettings(a)).toEqual({ timeMode: 'timed', sound: false, dailyGoal: 5, world: 'sea', testDate2: null });
     expect(isSoundOn(a)).toBe(false); // the parent toggle is what lib/sound.js reads
     expect(isSoundOn(b)).toBe(true);
     expect(getSettings(b).dailyGoal).toBe(3);
@@ -162,11 +162,11 @@ describe('parent data (memory storage)', () => {
     const b = createProfile('ב', 'owl');
     saveSettings(b, { dailyGoal: 7 }); // b already has its own: kept as is
     save('settings', { timeMode: 'free', sound: false, dailyGoal: 4 });
-    expect(getSettings(a)).toEqual({ timeMode: 'free', sound: false, dailyGoal: 4 });
-    expect(getSettings(b)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 7 });
+    expect(getSettings(a)).toEqual({ timeMode: 'free', sound: false, dailyGoal: 4, world: 'sea', testDate2: null });
+    expect(getSettings(b)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 7, world: 'sea', testDate2: null });
     expect(load('settings', null)).toBeNull();
     const c = createProfile('ג', 'owl'); // created after the migration: plain defaults
-    expect(getSettings(c)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 3 });
+    expect(getSettings(c)).toEqual({ timeMode: 'timed', sound: true, dailyGoal: 3, world: 'sea', testDate2: null });
   });
   it('reset removes one profile\'s progress, log, review and simulations but keeps the profile; delete removes it all', () => {
     const a = createProfile('א', 'fox');
@@ -229,5 +229,19 @@ describe('simulation store', () => {
     expect(d2.every((d) => !d.short)).toBe(true);
     const more = { ...base, passages: [...mk(12, 'informational'), ...mk(12, 'story')] };
     expect(currentDefs(more)).toEqual(d2); // pinned: a later batch of content does not change #1–#6
+  });
+});
+
+describe('pinned sim plans vs the exam pool', () => {
+  it('re-plans automatically when exam passages arrive after plans were pinned on practice passages', () => {
+    const mk = (n, kind, pre = '') => Array.from({ length: n }, (_, i) => ({ id: `${pre}${kind[0]}-${i + 1}`, kind, level: 2, title: 't', questions: 5, ...(pre ? { pool: 'exam' } : {}) }));
+    const wp = Array.from({ length: 30 }, (_, i) => ({ id: 'wp-' + i, level: 2, topic: 't' + (i % 5), stem: 's', options: [1, 2, 3, 4], answer: 0 }));
+    const base = { wordProblems: wp, pictureRiddles: [], bonus: [], passages: [...mk(8, 'informational'), ...mk(8, 'story')] };
+    const before = currentDefs(base);
+    expect(before.flatMap((d) => d.passageIds).every((id) => !id.startsWith('x'))).toBe(true);
+    const exam = { ...base, examPassages: [...mk(6, 'informational', 'x'), ...mk(6, 'story', 'x')] };
+    const after = currentDefs(exam);
+    expect(after.flatMap((d) => d.passageIds).every((id) => id.startsWith('x'))).toBe(true);
+    expect(currentDefs(exam)).toEqual(after); // and the new plans are pinned
   });
 });

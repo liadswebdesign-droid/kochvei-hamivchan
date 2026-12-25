@@ -1,4 +1,4 @@
-// Sticker album (T5): 24 slots. Locked slots show the sticker's silhouette; stickers earned since the last visit
+// Sticker album (T5): STICKER_COUNT slots, 6 per row. Locked slots show the sticker's silhouette; stickers earned since the last visit
 // peel off and stick into their slot one after another.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '../lib/content.js';

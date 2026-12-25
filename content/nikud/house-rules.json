@@ -139,6 +139,7 @@
     { "id": "shtei", "word": "שתי", "form": "שְׁתֵּי", "reason": "Construct of שְׁתַּיִם.", "source": "grammar" },
     { "id": "nishaaru", "word": "נשארו", "form": "נִשְׁאֲרוּ", "reason": "Only one reading.", "source": "booklet p.12" },
     { "id": "tzarich", "word": "צריך", "form": "צָרִיךְ", "reason": "Final kaf with sheva.", "source": "grammar" },
-    { "id": "besach", "word": "בסך", "form": "בְּסַךְ", "reason": "As in בְּסַךְ הַכֹּל.", "source": "grammar" }
+    { "id": "besach", "word": "בסך", "form": "בְּסַךְ", "reason": "As in בְּסַךְ הַכֹּל.", "source": "grammar" },
+    { "id": "tsela", "expectDissent": true, "word": "צלע", "form": "צֵלָע", "reason": "Side of a shape, in the form schoolbooks print (not צֶלַע); plural צְלָעוֹת.", "source": "planner, 2026-12-25" }
   ]
 }

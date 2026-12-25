@@ -1,0 +1,1572 @@
+/* The play inside a planet: path with three stops, practice run, guided lesson, chapter run, and the three modules words /
+   sentences / problems. Loaded with screens/Planet.jsx, after styles.css, fun.css and space.css.
+   Practice and lesson: dark sky around, everything to read on solid light plates, two columns in landscape (question on
+   the right, answers on the left) and one column in portrait, with the main button always at the bottom edge.
+   Chapter: plain white paper. Motion: the rainbow bridge and the star are the authored moments. */
+
+/* ---- the path (planet home) ------------------------------------------------------------------------------------------- */
+.home {
+  position: relative; /* above the sky */
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  align-items: center;
+  gap: 24px;
+  padding: 0 36px 28px;
+}
+.home-planet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home-planet .planet-img,
+.home-planet .planet-drawn {
+  width: min(480px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  animation: rise 420ms var(--ease-out) both;
+}
+.home-level {
+  position: relative;
+  margin-top: -26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--deep);
+  font: 600 24px/1.4 var(--f-display);
+}
+.pips {
+  display: flex;
+  gap: 6px;
+}
+.pips span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--deep);
+}
+.pips .on {
+  background: var(--deep);
+}
+.home-side {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+.path {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  padding-bottom: 96px;
+}
+.path-line {
+  position: absolute;
+  inset: 0 0 96px;
+  width: 100%;
+  height: calc(100% - 96px);
+}
+.path-line path {
+  fill: none;
+  stroke: #ffe9a3;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 16;
+  vector-effect: non-scaling-stroke;
+}
+.stop {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 160ms var(--ease-out);
+}
+.stop:active {
+  transform: scale(0.96);
+}
+.stop-practice {
+  translate: 0 48px;
+}
+.stop-chapter {
+  translate: 0 96px;
+}
+.stop-disc {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  border: 6px solid #fff;
+  color: var(--ink);
+  box-shadow: 0 7px 0 var(--deep);
+}
+.stop-sign {
+  position: relative;
+  margin-top: -14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 226px;
+  padding: 10px 16px 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--deep);
+}
+.stop-title {
+  font: 600 26px/1.35 var(--f-display);
+}
+.stop-sub {
+  font: 400 20px/1.4 var(--f-text);
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.stop-here {
+  position: absolute;
+  top: -46px;
+  z-index: 1;
+  padding: 8px 16px 10px;
+  border-radius: 999px;
+  background: #ffd84d;
+  color: var(--ink);
+  font: 600 20px/1.2 var(--f-display);
+  white-space: nowrap;
+}
+.stop-here::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 7px);
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  rotate: 45deg;
+  border-radius: 3px;
+  background: inherit;
+}
+.stop.suggested .stop-disc {
+  border-color: #ffd84d;
+  animation: suggest 1.6s var(--ease-in-out) 5 alternate;
+}
+@keyframes suggest {
+  to {
+    transform: scale(1.05);
+  }
+}
+.stop .planet-badge {
+  top: -8px;
+  inset-inline-start: 50%;
+  margin-inline-start: 30px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.path .stop-discover.suggested,
+.path .stop-practice.suggested {
+  z-index: 1;
+}
+
+/* ---- the companion speaking --------------------------------------------------------------------------------------------- */
+.s2-say {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.s2-say p {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 20px 26px 22px;
+  border-radius: 26px;
+  background: #fff;
+  font: 600 26px/1.6 var(--f-text);
+  text-wrap: pretty;
+}
+.s2-say p::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -9px;
+  top: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  rotate: 45deg;
+  border-radius: 4px;
+  background: #fff;
+}
+.lesson .s2-say p {
+  animation: fade 220ms var(--ease-out) both;
+}
+.home-say {
+  align-self: flex-start;
+  margin-bottom: 40px;
+}
+.home-say p {
+  flex: 0 1 auto;
+}
+
+/* ---- run and lesson: the frame --------------------------------------------------------------------------------------------- */
+.planet-screen .corner-btn {
+  box-shadow: 0 4px 0 var(--plate-shadow);
+}
+.planet-screen .ptop-count {
+  color: #fff;
+  font-size: 22px;
+  min-width: 150px;
+}
+.planet-screen .dot {
+  background: rgba(255, 255, 255, 0.32);
+}
+.planet-screen .dot.now {
+  background: #fff;
+}
+.planet-screen .dot.ok {
+  background: #56d68c;
+}
+.planet-screen .dot.miss {
+  background: #ffc933;
+  border-radius: 5px; /* another shape, not only another colour */
+}
+/* no big sparkles behind the cards: their tips showed at the edges */
+.at-discover .space-sky path,
+.at-practice .space-sky path {
+  display: none;
+}
+.play-main {
+  position: relative; /* above the sky */
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
+  padding: 4px 24px 18px;
+}
+.play-wait {
+  place-items: center;
+}
+.play-q {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.planet-screen .qcard {
+  margin-block: auto;
+  gap: 20px;
+  padding: 26px 30px 30px;
+  box-shadow: 0 8px 0 var(--plate-shadow);
+}
+.planet-screen .qcard .instr {
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.play-a {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.play-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 6px 6px 10px;
+}
+.play-scroll > :first-child {
+  margin-top: auto;
+}
+.play-scroll > :last-child {
+  margin-bottom: auto;
+}
+.play-foot {
+  flex: none;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 8px 6px 12px;
+}
+.play-foot .btn-primary,
+.play-foot .btn-check {
+  flex: 1 1 0;
+  max-width: 300px;
+}
+.planet-screen .btn-ghost {
+  box-shadow: 0 5px 0 var(--plate-shadow);
+}
+.planet-screen .btn:disabled {
+  opacity: 1;
+  background: #6a5f9e;
+  color: #d8d1f2;
+  box-shadow: none;
+}
+
+/* answers */
+.planet-screen .choices {
+  gap: 14px;
+}
+.planet-screen .choice {
+  border-color: transparent;
+  box-shadow: 0 5px 0 var(--plate-shadow);
+}
+.planet-screen .choice-text {
+  flex: 1;
+  font: 600 27px/1.5 var(--f-text);
+}
+.planet-screen .choices-grid .choice {
+  min-height: 112px;
+}
+.planet-screen .choices-row .choice-text {
+  flex: none;
+}
+.planet-screen .choice.selected {
+  border-color: var(--coral);
+  background: #fff0e6;
+}
+.planet-screen .choice.wrong {
+  opacity: 1;
+  background: #d9d2e6;
+  border-color: transparent;
+  color: #6a6080;
+  box-shadow: none;
+}
+.planet-screen .choice.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.big-n {
+  font: 600 44px/1.2 var(--f-display);
+}
+
+/* a hint opens under the options: they move closer, so that all four and the hint fit on one screen */
+.phase-hint .play-scroll {
+  gap: 8px;
+  padding-block: 2px;
+}
+.phase-hint .choices {
+  gap: 8px;
+}
+.phase-hint .choices-list .choice {
+  min-height: 60px;
+  padding-block: 4px;
+}
+
+.planet-screen .choice.wrong .pair-line > span {
+  text-decoration: line-through; /* a flex box does not inherit the line of its button */
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--coral);
+}
+
+/* feedback */
+.planet-screen .bubble {
+  padding: 12px 18px 14px;
+}
+.planet-screen .bubble p {
+  text-wrap: pretty;
+  line-height: 1.6;
+}
+.planet-screen .bubble .mistake {
+  font-weight: 600;
+}
+.planet-screen .hint-text {
+  margin-top: 8px;
+}
+.s2-cheer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 26px;
+  border-radius: 999px;
+  background: #fff;
+}
+.s2-cheer .cheer {
+  margin: 0;
+  font-size: 34px;
+}
+.s2-cheer .companion {
+  margin-block: -14px -4px;
+}
+.s2-confetti span {
+  left: calc(6% + var(--i) * 6.6%);
+  animation-duration: 1150ms;
+}
+.s2-solution {
+  padding: 22px 26px 26px;
+  border-radius: 28px;
+  background: var(--paper);
+  animation: rise 260ms var(--ease-out) both;
+}
+.s2-solution p {
+  margin: 0;
+  font: 400 24px/1.65 var(--f-text);
+}
+.s2-solution .bubble-title {
+  font: 600 28px/1.4 var(--f-display);
+}
+.s2-solution .solution-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 14px;
+}
+.solution-line .choice-label {
+  background: var(--green);
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+}
+.solution-line .big-n {
+  font-size: 34px;
+}
+.s2-explain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.s2-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  background: #1f8a50;
+}
+.s2-mark.no {
+  background: #c04a35;
+  border-radius: 10px;
+}
+.to-left {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--ink-soft);
+}
+
+/* a step before the answers */
+.prep {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.prep-ask {
+  margin: 0;
+  padding: 16px 22px 18px;
+  border-radius: 22px;
+  background: #fff;
+  font: 600 26px/1.5 var(--f-text);
+  text-wrap: balance;
+}
+/* the question stands on the sky, without a card: only what can be tapped looks like an answer */
+.prep-pick .prep-ask {
+  padding: 0 8px 4px;
+  background: none;
+  color: #fff;
+  font: 600 32px/1.4 var(--f-display);
+}
+.planet-screen .prep-choice {
+  padding: 12px 14px;
+  padding-inline-end: 22px;
+}
+.prep-note {
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: 18px;
+  background: var(--hint);
+  font: 600 22px/1.6 var(--f-text);
+}
+.prep-note:empty {
+  visibility: hidden;
+}
+.prep-btn {
+  align-self: center;
+  min-height: 60px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 26px;
+  border: 3px solid var(--hint-line);
+  border-radius: 999px;
+  background: var(--hint);
+  font: 600 24px/1.3 var(--f-display);
+  transition: transform 160ms var(--ease-out);
+}
+.prep-btn:active {
+  transform: scale(0.97);
+}
+.prep-btn .uicon {
+  color: #9a6a00;
+}
+.text-btn {
+  min-height: 56px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 600 22px/1.3 var(--f-text);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* ---- words: capsules and the bridge --------------------------------------------------------------------------------------- */
+.docks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
+  align-items: center;
+}
+.capsule {
+  position: relative;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px 12px;
+  border: 5px solid var(--deep);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff 0 62%, color-mix(in srgb, var(--c) 34%, #fff) 62%);
+  text-align: center;
+}
+.capsule-n {
+  font: 600 20px/1.2 var(--f-text);
+  color: var(--ink-soft);
+}
+.capsule-word {
+  font: 600 32px/1.3 var(--f-display);
+}
+.capsule.long .capsule-word {
+  font-size: 27px;
+}
+.bridge {
+  width: 104px;
+  overflow: visible;
+}
+.bridge path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 7;
+  stroke: #d9cfe8;
+}
+.bridge .br-1,
+.bridge .br-3 {
+  opacity: 0;
+}
+.bridge .br-2 {
+  stroke-dasharray: 2 13;
+}
+.bridge .br-arrow {
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.bridge.lit .br-1,
+.bridge.lit .br-2,
+.bridge.lit .br-3 {
+  opacity: 1;
+  stroke-dasharray: 190;
+  animation: bridge-lit 620ms var(--ease-out) both;
+}
+.bridge.lit .br-1 {
+  stroke: #f0605a;
+}
+.bridge.lit .br-2 {
+  stroke: #ffc933;
+  animation-delay: 70ms;
+}
+.bridge.lit .br-3 {
+  stroke: #3fa7e0;
+  animation-delay: 140ms;
+}
+@keyframes bridge-lit {
+  from {
+    stroke-dashoffset: 190;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pair-empty .capsule {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.pair-crossed .capsule {
+  border-color: #a79fb8;
+  background: #ece8f2;
+  color: #6a6080;
+}
+.pair-crossed .capsule-word {
+  text-decoration: line-through;
+  text-decoration-thickness: 4px;
+}
+.show-order .br-arrow {
+  animation: point 700ms var(--ease-in-out) 4 alternate;
+}
+@keyframes point {
+  to {
+    transform: translateX(-8px);
+  }
+}
+.show-order .capsule-n {
+  font-size: 22px;
+  color: var(--ink);
+}
+.rel {
+  margin: 0;
+  padding: 12px 20px 14px;
+  border-radius: 18px;
+  background: var(--hint);
+  font: 600 24px/1.55 var(--f-text);
+  text-align: center;
+  text-wrap: balance;
+}
+.s2-solution .rel {
+  font-weight: 600;
+}
+.pair-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.pair-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 600 25px/1.5 var(--f-text);
+}
+.pair-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---- sentences: the radio message ------------------------------------------------------------------------------------------- */
+.radio {
+  flex: none; /* it hides what sticks out, so as a flex item it would shrink and cut its own text */
+  border: 5px solid var(--deep);
+  border-radius: 26px;
+  background: #fff;
+  overflow: hidden;
+}
+.radio-top {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--deep);
+  color: #fff;
+  font: 600 22px/1.4 var(--f-display);
+}
+.radio-top svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.radio-text {
+  margin: 0;
+  padding: 20px 24px 8px;
+  font: 600 30px/2.05 var(--f-text);
+}
+.unit {
+  white-space: nowrap;
+  padding: 6px 3px;
+  margin-inline: -3px;
+  border-radius: 10px;
+}
+.unit.lit {
+  background: #ffe27a;
+}
+.gap {
+  display: inline-block;
+  min-width: 104px;
+  padding: 0 12px;
+  border-radius: 14px;
+  line-height: 1.55;
+  text-align: center;
+  background: #e6e1ee;
+  color: var(--ink);
+}
+.gap.filled {
+  background: #ffe9db;
+  box-shadow: inset 0 -4px 0 var(--coral);
+}
+.clear .gap.filled {
+  background: var(--green-soft);
+  box-shadow: inset 0 -4px 0 var(--green);
+}
+.static {
+  width: 92px;
+  height: 28px;
+  vertical-align: middle;
+  overflow: hidden;
+}
+.static path {
+  fill: none;
+  stroke: #6d6190;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  animation: static 900ms steps(3) infinite;
+}
+@keyframes static {
+  50% {
+    transform: translateX(-6px) scaleY(0.6);
+  }
+}
+.static path {
+  transform-origin: center;
+}
+.again-btn {
+  min-height: 60px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 16px 14px;
+  padding: 6px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #f0ecf6;
+  font: 600 22px/1.3 var(--f-text);
+}
+.again-btn:active {
+  transform: scale(0.97);
+}
+.words-line {
+  display: inline;
+}
+.words-dots {
+  margin-inline: 10px;
+  color: var(--ink-soft);
+}
+.s2-solution .gap-fix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: #f4f0f9;
+}
+.gap-fix > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- problems: the mission card ------------------------------------------------------------------------------------------------ */
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mission-tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 20px 8px;
+  border-radius: 12px;
+  background: var(--deep);
+  color: #fff;
+  font: 600 22px/1.3 var(--f-display);
+}
+.story {
+  margin: 0;
+  font: 600 27px/1.75 var(--f-text);
+}
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.board li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 16px;
+  background: var(--green-soft);
+  animation: rise 260ms var(--ease-out) both;
+}
+.board-q {
+  font: 400 22px/1.5 var(--f-text);
+}
+.board-v {
+  flex: none;
+  font: 600 32px/1.3 var(--f-display);
+  color: #17683a;
+}
+.clues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.clues li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #f4f0f9;
+  font: 600 25px/1.5 var(--f-text);
+}
+.clue-box {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 3px solid #a79fb8;
+}
+.clue-miss {
+  font: 600 32px/1.2 var(--f-display);
+}
+.clue-number {
+  margin: 0;
+  text-align: center;
+  font: 600 54px/1.1 var(--f-display);
+}
+.step-n {
+  margin: 0;
+  color: #fff;
+  font: 600 22px/1.4 var(--f-display);
+}
+.step-pad {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 24px;
+}
+.step-pad .numpad {
+  grid-template-columns: repeat(3, 80px);
+}
+.step-pad .key {
+  height: 68px;
+  box-shadow: 0 5px 0 var(--plate-shadow);
+}
+.step-side {
+  flex: 1;
+  max-width: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.step-side .btn {
+  padding: 0 20px;
+}
+.step-value {
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 4px dashed #ffd84d;
+  border-radius: 22px;
+  background: #fff;
+  font: 600 52px/1 var(--f-display);
+}
+.steps > .btn {
+  align-self: center;
+}
+
+/* ---- the lesson ----------------------------------------------------------------------------------------------------------------- */
+.lesson .play-scroll {
+  gap: 24px;
+}
+.lesson .qcard {
+  flex: none; /* a tall figure scrolls; shrunk, the card would lose its heading above the edge */
+  min-height: 460px;
+  justify-content: center;
+}
+.lesson-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: auto;
+}
+.lesson-top + * {
+  margin-bottom: auto;
+}
+.lesson-n {
+  font: 600 20px/1.3 var(--f-text);
+  color: var(--ink-soft);
+}
+.lesson-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.lesson-track li {
+  padding: 7px 14px 9px;
+  border-radius: 999px;
+  background: #efeaf5;
+  color: var(--ink-soft);
+  font: 600 20px/1.3 var(--f-display);
+}
+.lesson-track .past {
+  background: var(--green-soft);
+  color: #17683a;
+}
+.lesson-track .now {
+  background: var(--deep);
+  color: #fff;
+}
+.lesson-options {
+  display: grid;
+  gap: 14px;
+}
+.lesson-options:has(.big-n) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lesson-options .choice {
+  min-height: 84px;
+  padding-inline: 26px;
+}
+.lesson-options .choice:has(.big-n) {
+  justify-content: center;
+}
+.lesson-options .choice:has(.big-n) .choice-text {
+  flex: none;
+}
+
+/* ---- the chapter: white paper --------------------------------------------------------------------------------------------------- */
+.chapter {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f1eef5;
+}
+.ch-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 80px;
+  padding: 10px 20px 4px;
+}
+.chapter .corner-btn,
+.chapter .btn-ghost {
+  box-shadow: 0 4px 0 #d3cbe0;
+}
+.ch-title {
+  flex: 1;
+  font: 600 26px/1.3 var(--f-text);
+}
+.ch-clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 24px/1.3 var(--f-text);
+}
+.ch-strip {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 16px 12px;
+}
+.ch-strip button {
+  position: relative;
+  flex: 0 1 62px;
+  min-width: 0;
+  height: 60px;
+  border: 3px solid #a79fb8;
+  border-radius: 14px;
+  background: #fff;
+  font: 600 25px/1 var(--f-text);
+}
+.ch-strip .done {
+  background: #4a3f6b;
+  border-color: #4a3f6b;
+  color: #fff;
+}
+.ch-strip .now {
+  outline: 4px solid var(--coral);
+  outline-offset: 2px;
+}
+.ch-strip .marked::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  inset-inline-end: 6px;
+  width: 16px;
+  height: 26px;
+  background: #ffc933;
+  border: 2px solid #7a5600;
+  border-radius: 3px 3px 8px 8px;
+}
+.ch-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 20px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.ch-center {
+  align-items: center;
+}
+.ch-page {
+  flex: 1 0 auto;
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 28px 44px;
+  padding: 26px 40px 30px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(45, 36, 66, 0.14), 0 14px 34px rgba(45, 36, 66, 0.12);
+}
+.ch-q,
+.ch-a {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.with-solution {
+  grid-template: 'q a' auto 's a' 1fr / minmax(0, 1.06fr) minmax(0, 1fr);
+  align-items: start;
+}
+.with-solution .ch-q {
+  grid-area: q;
+}
+.with-solution .ch-a {
+  grid-area: a;
+}
+.ch-s {
+  grid-area: s;
+}
+.ch-instr {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font: 400 22px/1.6 var(--f-text);
+  color: #4c4560;
+}
+.ch-n {
+  flex: none;
+  font: 600 30px/1.2 var(--f-text);
+  color: var(--ink);
+}
+.ch-page .radio-text {
+  padding: 0;
+}
+.ch-page .static path {
+  animation: none;
+}
+.ch-page .gap {
+  background: #fff;
+  border-radius: 0;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+.ch-page .static {
+  visibility: hidden;
+}
+.ch-page .capsule {
+  min-height: 0;
+  border: 0;
+  background: none;
+}
+.ch-page .bridge path:not(.br-arrow) {
+  display: none;
+}
+.ch-page .clues li {
+  background: none;
+  padding: 4px 0;
+}
+.ch-page .choice {
+  border-color: #d3cbe0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.ch-page .choice.selected {
+  background: #fff;
+  border-color: var(--ink);
+}
+.ch-page .choice.selected .choice-label {
+  background: var(--ink);
+}
+.ch-page .s2-solution {
+  padding: 18px 22px 22px;
+  border-radius: 14px;
+  background: #f7f4fa;
+}
+.ch-nav {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 20px 18px;
+}
+.ch-nav .btn-primary,
+.ch-nav .btn-ghost:not(.ch-mark) {
+  min-width: 90px;
+}
+.ch-nav .btn {
+  padding-inline: 26px;
+  font-size: 25px;
+}
+.chapter .btn:disabled {
+  background: #e3deea;
+  color: #857c99;
+}
+.ch-mark.on {
+  background: #ffe9a0;
+}
+.ch-card {
+  margin-block: auto;
+  width: min(700px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 44px 38px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(45, 36, 66, 0.14), 0 14px 34px rgba(45, 36, 66, 0.12);
+}
+.ch-card .title {
+  margin: 0;
+}
+.ch-card p {
+  margin: 0;
+}
+.ch-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ch-rules li {
+  display: flex;
+  gap: 16px;
+  font: 400 25px/1.5 var(--f-text);
+}
+.ch-rules .uicon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--deep);
+}
+.ch-switch {
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 22px;
+  border: 3px solid #d3cbe0;
+  border-radius: 18px;
+  background: #fff;
+  text-align: start;
+}
+.ch-switch-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font: 400 22px/1.4 var(--f-text);
+}
+.ch-switch-text strong {
+  font: 600 25px/1.4 var(--f-text);
+}
+.ch-knob {
+  flex: none;
+  position: relative;
+  width: 76px;
+  height: 44px;
+  border-radius: 999px;
+  background: #b8aecb;
+  transition: background-color 160ms ease;
+}
+.ch-knob::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 200ms var(--ease-out);
+}
+.ch-switch.on {
+  border-color: var(--green);
+}
+.ch-switch.on .ch-knob {
+  background: var(--green);
+}
+.ch-switch.on .ch-knob::after {
+  transform: translateX(-32px); /* right to left */
+}
+.ch-best,
+.ch-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 24px/1.4 var(--f-text);
+}
+.ch-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 30px;
+}
+.ch-msg {
+  font: 600 27px/1.4 var(--f-display);
+  color: #1f7f4a;
+}
+.ch-results {
+  width: min(860px, 100%);
+}
+.ch-open,
+.ch-review {
+  font: 400 22px/1.5 var(--f-text);
+  color: #4c4560;
+}
+.ch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.ch-list button {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 3px solid #d3cbe0;
+  border-radius: 14px;
+  background: #fff;
+  font: 600 27px/1 var(--f-text);
+}
+.ch-list button:active {
+  transform: scale(0.97);
+}
+.ch-list button.ok {
+  background: var(--green-soft);
+  border-color: #a9dfbf;
+}
+.ch-dash {
+  width: 26px;
+  height: 5px;
+  border-radius: 3px;
+  background: #857c99;
+}
+.ch-dialog {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 36px 34px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  animation: pop 320ms var(--ease-out) both;
+}
+.ch-dialog h2 {
+  margin: 0;
+  font: 600 32px/1.4 var(--f-display);
+}
+.ch-dialog p {
+  margin: 0;
+  font: 400 24px/1.6 var(--f-text);
+  text-wrap: balance;
+}
+.ch-dialog .row-btns {
+  margin-top: 14px;
+}
+
+/* ---- portrait: one column ------------------------------------------------------------------------------------------------------- */
+@media (orientation: portrait), (max-width: 899px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 24px;
+  }
+  .home-planet .planet-img,
+  .home-planet .planet-drawn {
+    width: min(480px, 40dvh);
+  }
+  .home-say {
+    align-self: center;
+  }
+  .play-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .play-q {
+    max-height: 56dvh;
+  }
+  .planet-screen .qcard {
+    margin-block: 0;
+  }
+  .lesson .qcard {
+    min-height: 440px;
+  }
+  .planet-screen .choices {
+    gap: 18px;
+  }
+  .planet-screen .choices-list .choice {
+    min-height: 92px;
+  }
+  .planet-screen .choice-text {
+    font-size: 30px;
+  }
+  .planet-screen .phase-hint .choices {
+    gap: 12px;
+  }
+  .planet-screen .phase-hint .choices-list .choice {
+    min-height: 70px;
+  }
+  .ch-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+  }
+  .with-solution {
+    grid-template: 'q' auto 'a' auto 's' auto / minmax(0, 1fr);
+  }
+  .ch-strip {
+    gap: 8px;
+  }
+}
+/* small tablets: vocalized text is tall; the four answers fit under the question, and in the second try with their hint */
+@media (orientation: portrait) and (min-width: 600px) and (max-height: 1100px) {
+  .home-planet .planet-img,
+  .home-planet .planet-drawn {
+    width: min(480px, 36dvh);
+  }
+  .docks {
+    gap: 12px;
+  }
+  .capsule {
+    min-height: 88px;
+    padding-block: 6px 8px;
+  }
+  .planet-screen .choices {
+    gap: 12px;
+  }
+  .planet-screen .choices-list .choice {
+    min-height: 74px;
+    padding-block: 6px;
+  }
+  .planet-screen .choice-text {
+    font-size: 28px;
+  }
+  .planet-screen .phase-hint .qcard .instr {
+    display: none; /* what is asked is known by now */
+  }
+  .planet-screen .phase-hint .choices {
+    gap: 8px;
+  }
+  .planet-screen .phase-hint .choices-list .choice {
+    min-height: 60px;
+    padding-block: 3px;
+  }
+  .planet-screen .phase-hint .choices-grid .choice {
+    min-height: 84px;
+  }
+  .planet-screen .phase-hint .bubble p {
+    font-size: 22px;
+    line-height: 1.5;
+  }
+}
+@media (orientation: landscape) and (max-height: 780px) {
+  .planet-screen .phase-hint .bubble p {
+    font-size: 22px;
+    line-height: 1.5;
+  }
+  .planet-screen .phase-hint .choices {
+    gap: 6px;
+  }
+  .planet-screen .phase-hint .choices-list .choice {
+    min-height: 56px;
+    padding-block: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .static path {
+    animation: none;
+  }
+}
+
+/* a phone: eight dots and "question N of M" share one line with the close button */
+@media (max-width: 480px) {
+  .planet-screen .ptop {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .planet-screen .dots {
+    gap: 4px;
+  }
+  .planet-screen .dot {
+    width: 11px;
+    height: 11px;
+  }
+  .planet-screen .ptop-count {
+    min-width: 0;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .play-main {
+    padding-inline: 10px;
+  }
+  .planet-screen .qcard {
+    padding: 16px 16px 20px;
+  }
+  .planet-screen .choice {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .planet-screen .choice-text {
+    font-size: 26px;
+  }
+  .radio-text {
+    padding-inline: 12px;
+    font-size: 26px;
+  }
+  .gap.filled { /* a long fill wraps inside its gap; the comma after it stays with it */
+    max-width: calc(100% - 14px);
+    white-space: normal;
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr);
+  }
+  .bridge {
+    width: 60px;
+  }
+  .capsule {
+    padding-inline: 4px;
+    border-radius: 34px;
+  }
+  .capsule-word,
+  .capsule.long .capsule-word {
+    font-size: 24px;
+  }
+  .lesson-track li {
+    padding-inline: 10px;
+    border-radius: 18px;
+  }
+  .step-pad {
+    gap: 10px;
+  }
+  .step-pad .numpad {
+    grid-template-columns: repeat(3, 64px);
+    gap: 8px;
+  }
+  .step-side .btn {
+    padding: 0 8px;
+  }
+  .home {
+    padding-inline: 10px;
+  }
+  .home-planet .planet-img,
+  .home-planet .planet-drawn {
+    width: 24dvh;
+  }
+  .home-say {
+    margin-bottom: 30px;
+  }
+  .home-say .companion {
+    --size: 84px !important;
+  }
+  .stop-disc {
+    width: 100px;
+    height: 100px;
+  }
+  .stop-sign {
+    padding-inline: 6px;
+  }
+  .stop-title {
+    font-size: 20px;
+  }
+  .ch-title {
+    font-size: 20px;
+  }
+  .ch-top:has(.ch-clock) .ch-title {
+    visibility: hidden; /* the clock needs the line */
+  }
+  .ch-top:has(.ch-clock) .ch-clock {
+    white-space: nowrap;
+  }
+  .ch-strip {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .ch-strip button {
+    padding: 0;
+    font-size: 21px;
+  }
+  .ch-page {
+    padding-inline: 14px;
+  }
+  .ch-list {
+    gap: 6px;
+  }
+  .ch-list button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 0;
+  }
+  .ch-nav .btn {
+    padding-inline: 12px;
+    font-size: 21px;
+    line-height: 1.35;
+  }
+}

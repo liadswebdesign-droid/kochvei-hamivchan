@@ -1,0 +1,10 @@
+{
+  "w-530b9ba4f168": { "form": "חַשְּׁבוּ", "reason": "\"calculate {a} minus {b}\": pi'el imperative חַשְּׁבוּ (qal חִשְׁבוּ is \"think\"); found by the independent proofread, overrides the agreed vote" },
+  "w-601eec395adb": { "form": "חַשְּׁבוּ", "reason": "\"calculate {a} minus {b}\": pi'el imperative חַשְּׁבוּ (qal חִשְׁבוּ is \"think\"); overrides the agreed vote" },
+  "w-7f9c1966e926": { "form": "חַשְּׁבוּ", "reason": "\"calculate {a} minus {b}\": pi'el imperative חַשְּׁבוּ (qal חִשְׁבוּ is \"think\"); overrides the agreed vote" },
+  "w-418ae1484416": { "form": "חַשְּׁבוּ", "reason": "\"calculate the larger digit minus the smaller\": pi'el imperative with a direct object; overrides the agreed vote" },
+  "w-381c88ac8339": { "form": "חַשְּׁבוּ", "reason": "s2w-014, \"calculate the difference\": pi'el imperative חַשְּׁבוּ (qal חִשְׁבוּ is \"think\"); overrides the agreed vote" },
+  "g-e95f5288479a": { "form": "בְּכִיוּוּן", "reason": "construct \"in the direction of the hands\": no article, so בְּ and no dagesh in כ; the doubled וו (כִּוּוּן) is marked on the first ו" },
+  "g-7a9196ae36c9": { "form": "כִּיוּוּן", "reason": "כִּוּוּן, doubled ו marked on the first ו as elsewhere in the build; construct and absolute look the same" },
+  "g-d6a21914ae82": { "form": "מְחוֹגֵי", "reason": "construct plural of מָחוֹג, as in the other clock texts" }
+}

@@ -3,112 +3,20 @@ import { islands, TEST_DATE } from '../config.js';
 import { getProgress, skillState } from '../lib/storage.js';
 import { islandAvailable, reviewCount } from '../lib/session.js';
 import { bestOverall } from '../lib/simStore.js';
-import { Companion, StarRow } from '../components/Bits.jsx';
-import { UiIcon, StarIcon } from '../components/Icons.jsx';
-// T5: album / streak / games corner / stars flying into the counter
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { unseenStickers, streakDays, getStarsSeen, setStarsSeen } from '../lib/rewards.js';
-import { flyStars } from '../components/Celebrate.jsx';
+import { StarRow } from '../components/Bits.jsx';
+import { UiIcon } from '../components/Icons.jsx';
+import { MapTopBar, TravelButton, daysText } from '../components/MapTopBar.jsx';
 
-// Whole days from the device's today to the test date (local calendar days).
-export function daysUntil(dateStr, now = new Date()) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const test = new Date(y, m - 1, d);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((test - today) / 86400000);
-}
+export { daysUntil, msToMidnight } from '../components/MapTopBar.jsx';
 
-// Milliseconds from `now` to the next local midnight (a calendar-date step, so a DST day of 23 or 25 hours is right).
-export function msToMidnight(now = new Date()) {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
-}
+const countdown = () => daysText(TEST_DATE);
 
-// The app can stay open on the map for days (fullscreen PWA, tablet asleep in between): the count is recomputed at the
-// next local midnight and whenever the app becomes visible again, not only when the map is first drawn.
-function useToday() {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    let timer;
-    const refresh = () => setTick((x) => x + 1);
-    const arm = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        refresh();
-        arm();
-      }, msToMidnight() + 1000);
-    };
-    const onVisible = () => {
-      if (document.visibilityState !== 'visible') return;
-      refresh();
-      arm(); // timers do not run while the tablet sleeps: aim again from the real time
-    };
-    arm();
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('pageshow', onVisible);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('pageshow', onVisible);
-    };
-  }, []);
-}
-
-function Countdown() {
-  useToday();
-  const n = daysUntil(TEST_DATE);
-  if (n < 0) return null;
-  const text = n === 0 ? t('map.countdown.today') : n === 1 ? t('map.countdown.one') : t('map.countdown', { n });
-  return (
-    <div class="chip chip-count">
-      <UiIcon id="flag" size={24} />
-      <span>{text}</span>
-    </div>
-  );
-}
-
-export function MapScreen({ profile, content, onIsland, onSwitch, onParent, onAlbum, onGames }) {
+export function MapScreen({ profile, content, onIsland, onSwitch, onParent, onAlbum, onGames, onTravel }) {
   const progress = getProgress(profile.id);
   const mockBest = bestOverall(profile.id);
-  // T5: stars earned since the map was last shown fly in from the middle and the counter ticks up as they land.
-  const starsRef = useRef(null);
-  const [seen] = useState(() => getStarsSeen(profile));
-  const [shownStars, setShownStars] = useState(seen == null ? progress.stars : Math.min(seen, progress.stars));
-  useLayoutEffect(() => {
-    const from = shownStars;
-    const gained = progress.stars - from;
-    setStarsSeen(profile, progress.stars);
-    if (gained <= 0) return;
-    return flyStars(gained, starsRef.current, (k) => setShownStars(from + k));
-  }, []);
-  const unseen = unseenStickers(profile).length;
-  const streak = streakDays(profile);
   return (
     <div class="screen map">
-      <header class="topbar">
-        <button type="button" class="me" onClick={onSwitch} aria-label={t('profile.switch')}>
-          <Companion id={profile.companion} size={56} />
-          <span class="me-name" dir="auto">{t('map.hello', { name: profile.name })}</span>
-          <span class="me-swap"><UiIcon id="swap" size={22} /></span>
-        </button>
-        <div class="topbar-chips">
-          <Countdown />
-          {streak >= 2 && (
-            <div class="chip chip-streak">
-              <UiIcon id="flame" size={26} />
-              <span>{t('map.streak', { n: streak })}</span>
-            </div>
-          )}
-          <div class="chip chip-stars" ref={starsRef}>
-            <StarIcon size={28} />
-            <span>{t('map.stars', { n: shownStars })}</span>
-          </div>
-          <button type="button" class="chip chip-album" onClick={onAlbum}>
-            <UiIcon id="album" size={28} />
-            <span>{t('map.album')}</span>
-            {unseen > 0 && <span class="chip-badge">{unseen}</span>}
-          </button>
-        </div>
-      </header>
+      <MapTopBar profile={profile} countdown={countdown} onSwitch={onSwitch} onAlbum={onAlbum} />
 
       <main class="sea">
         <svg class="waves" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
@@ -167,6 +75,7 @@ export function MapScreen({ profile, content, onIsland, onSwitch, onParent, onAl
           </span>
           <span class="games-corner-sign">{t('map.games')}</span>
         </button>
+        <TravelButton to="space" onTravel={onTravel} />
       </main>
       <button type="button" class="parent-btn" onClick={onParent} aria-label={t('map.parent')}>
         <UiIcon id="gear" size={26} />

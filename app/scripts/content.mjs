@@ -23,6 +23,7 @@ const REQUIRED_FILES = ['ui.json', 'word-problems.json'];
 const OPTIONAL_FILES = [
   'picture-riddles.json',
   'bonus/analogies.json', 'bonus/series.json', 'bonus/shape-series.json', 'bonus/sentences.json', 'bonus/odd-one-out.json',
+  'stage2/pairs.json', 'stage2/sentences.json', 'stage2/problems.json',
 ];
 
 const mode = process.argv.includes('--preview') ? 'preview' : process.argv.includes('--dev') ? 'dev' : 'strict';
@@ -107,7 +108,7 @@ const passages = fs.readdirSync(pdir)
   .map((f) => {
     const p = read(path.join(pdir, f));
     write('passages/' + f, p);
-    return { id: p.id, kind: p.kind, title: p.title, level: p.level, questions: p.questions.length };
+    return { id: p.id, kind: p.kind, title: p.title, level: p.level, questions: p.questions.length, ...(p.pool ? { pool: p.pool } : {}) };
   });
 used.passages = path.relative(path.resolve(APP, '..'), path.dirname(pdir));
 fs.writeFileSync(path.join(OUT, 'passages/index.json'), JSON.stringify(passages));

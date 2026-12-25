@@ -272,3 +272,42 @@ describe('passage ranking', () => {
     expect(levels.slice(0, 8)).toEqual(levels.slice(0, 8).slice().sort((a, b) => a - b));
   });
 });
+
+describe('exam-only passage pool', () => {
+  const exam = (kind, i, level) => ({ ...makePassage(kind, i), id: `exam-${kind === 'story' ? 'story' : 'inf'}-${String(i).padStart(2, '0')}`, level, pool: 'exam' });
+  const examFull = [1, 2, 3, 4, 5, 6].flatMap((i) => [exam('informational', i, i <= 3 ? 2 : 3), exam('story', i, i <= 3 ? 2 : 3)]);
+  const examIndex = examFull.map((p) => ({ id: p.id, kind: p.kind, title: p.title, level: p.level, questions: p.questions.length, pool: 'exam' }));
+  const withExam = { ...content, examPassages: examIndex };
+  const examIds = new Set(examIndex.map((p) => p.id));
+
+  it('fixed sims draw only from the exam pool: one of each kind, none repeated, not short', () => {
+    const defs = planFixed(withExam);
+    const all = defs.flatMap((d) => d.passageIds);
+    expect(all).toHaveLength(12);
+    expect(new Set(all).size).toBe(12);
+    expect(all.every((id) => examIds.has(id))).toBe(true);
+    for (const d of defs) {
+      expect(d.short).toBe(false);
+      expect(d.passageIds.map((id) => examIndex.find((p) => p.id === id).kind)).toEqual(['informational', 'story']);
+    }
+  });
+
+  it('the endless sim never shows a practice passage when exam passages exist', () => {
+    for (let seed = 1; seed <= 30; seed++) expect(planEndless(withExam, seed).passageIds.every((id) => examIds.has(id))).toBe(true);
+  });
+
+  it('falls back to the practice bank when there are no exam passages', () => {
+    for (const c of [content, { ...content, examPassages: [] }]) {
+      const ids = planFixed(c).flatMap((d) => d.passageIds);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids.every((id) => index.some((p) => p.id === id))).toBe(true);
+    }
+  });
+
+  it('a def pinned on practice passages is invalid once the exam pool exists (and vice versa stays valid without it)', () => {
+    const old = planFixed(content)[0];
+    expect(defValid(old, content)).toBe(true);
+    expect(defValid(old, withExam)).toBe(false);
+    expect(defValid(planFixed(withExam)[0], withExam)).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import {
   awardSticker, onPracticeComplete, onMockComplete, onGameComplete, getRewards, streakDays, goldCount, earnedCount,
 } from './rewards.js';
 import { STICKER_COUNT } from '../config.js';
+import { saveRewardsRaw } from './storage.js';
 
 // Local-time dates (the streak is counted in the device's calendar, never UTC).
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h);
@@ -115,6 +116,32 @@ describe('sticker rules', () => {
     expect(got.map((s) => s.n)).toEqual([1, 2, 3]);
     expect(got[2].days).toBe(2);
     expect(r.unseen).toEqual([1, 2, 3]);
+  });
+});
+
+describe('an album filled when it had 24 places', () => {
+  const T = at(2026, 11, 29).getTime();
+  const old = () => ({
+    ...emptyRewards(),
+    stickers: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [i + 1, { reason: i % 2 ? 'mock' : 'three-stars', t: T + i }])),
+    unseen: [24], gold: 3, lastThreeStarDay: '2026-11-29', sessions: 41, streak: { last: '2026-11-29', days: 10, hit: [2, 4, 6, 8, 10] }, starsSeen: 300,
+  });
+  it('keeps every sticker and gold star, gets nothing by itself, and has 12 empty places', () => {
+    const p = freshProfile();
+    saveRewardsRaw(p.id, old());
+    expect(getRewards(p)).toEqual(old());
+    expect(earnedCount(p)).toBe(24);
+    expect(STICKER_COUNT - earnedCount(p)).toBe(12);
+  });
+  it('the next 12 rewards are stickers 25 to 36, then gold stars continue from 3', () => {
+    const p = freshProfile();
+    saveRewardsRaw(p.id, old());
+    const got = Array.from({ length: 13 }, () => awardSticker(p, 'mock', at(2026, 12, 25)));
+    expect(got.slice(0, 12).map((s) => s.n)).toEqual([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
+    expect(got[12]).toEqual({ n: null, gold: 4, reason: 'mock' });
+    const r = getRewards(p);
+    for (let n = 1; n <= 24; n++) expect(r.stickers[n]).toEqual(old().stickers[n]);
+    expect(r.unseen).toEqual([24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
   });
 });
 

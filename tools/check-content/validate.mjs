@@ -30,6 +30,12 @@
 //    different; the item's "rule" recomputes options[answer]; each distractor changes exactly one attribute; colour is
 //    never the only difference unless the rule is about colour (then once at most); no distractor completes the sequence
 //    by any other simple rule (same / cycle 2–3 / step, whole or interleaved)
+//  - stage2/pairs.json, sentences.json, problems.json (Stage B): ids, counts per level, exactly the contract's fields,
+//    4 distinct options, `mistakes` null exactly at the answer and known tags elsewhere; pairs: known relation ids, 3
+//    relationOptions incl. the relation; sentences: blanks {1}..{n} once each and in order, n words in every option;
+//    problems: eval(check) = checkValue = last stepValues entry = the number in options[answer]. Warnings: uneven answer
+//    positions, a stem word that only one option repeats, the right option too often the longest. A missing stage2 file
+//    is a warning until release.
 //  - ui.json: flat { key: Hebrew string }
 //  - stats: counts per level and answer-position balance per bank
 
@@ -311,9 +317,11 @@ function validatePassage(p, fileBase) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) { err('', 'must be a JSON object'); return; }
   claimId(p.id, 'id');
   if (typeof p.id === 'string' && p.id !== fileBase) err('id', `id "${p.id}" does not match file name "${fileBase}.json"`);
-  if (!/^(inf|story)-\d{2}$/.test(p.id || '')) warn('id', `id "${p.id}" should be inf-NN or story-NN`);
+  if (p.pool != null && p.pool !== 'exam') err('pool', `must be "exam" or absent (got ${JSON.stringify(p.pool)})`);
+  if (typeof p.id === 'string' && p.id.startsWith('exam-') !== (p.pool === 'exam')) err('pool', 'id starts with "exam-" if and only if pool is "exam"');
+  if (!/^(exam-)?(inf|story)-\d{2}$/.test(p.id || '')) warn('id', `id "${p.id}" should be inf-NN, story-NN, exam-inf-NN or exam-story-NN`);
   if (!['informational', 'story'].includes(p.kind)) err('kind', `must be "informational" or "story" (got ${JSON.stringify(p.kind)})`);
-  else if (typeof p.id === 'string' && ((p.kind === 'story') !== p.id.startsWith('story-'))) warn('kind', `kind "${p.kind}" does not match id prefix`);
+  else if (typeof p.id === 'string' && ((p.kind === 'story') !== /^(exam-)?story-/.test(p.id))) warn('kind', `kind "${p.kind}" does not match id prefix`);
   checkText(p.title, 'title');
   checkLevel(p.level, 'level');
   if (p.image != null && typeof p.image !== 'string') err('image', 'must be a filename or null');
@@ -537,6 +545,160 @@ function validateShapeSeries(data) {
   pushStats('bonus/shape-series.json', data, ` | rules ${Object.entries(kinds).map(([k, v]) => `${k}=${v}`).join(' ')}`);
 }
 
+// ---------------------------------------------------------------- stage2/*.json (Stage B written banks)
+const RELATIONS = new Set(['sound', 'young', 'home', 'workplace', 'product', 'tool-action', 'material', 'category', 'part',
+  'unit', 'degree', 'opposite', 'container', 'movement', 'sequence', 'cause', 'symbol', 'covering', 'group', 'lack']);
+const SENTENCE_TYPES = new Set(['concession', 'cause', 'condition', 'unreal', 'time', 'correlation', 'paired', 'contrast',
+  'purpose', 'collocation']);
+const STAGE2 = {
+  'pairs.json': {
+    id: /^s2p-\d{3}$/, levels: [15, 25, 20], check: checkPair, tag: 'relation',
+    fields: ['id', 'level', 'relation', 'stem', 'options', 'answer', 'relationOptions', 'mistakes', 'explain'],
+    mistakes: ['reversed', 'topic', 'weak', 'other-relation'],
+  },
+  'sentences.json': {
+    id: /^s2s-\d{3}$/, levels: [12, 20, 18], check: checkSentence, tag: 'type',
+    fields: ['id', 'level', 'type', 'stem', 'options', 'answer', 'mistakes', 'hint', 'explain'],
+    mistakes: ['first', 'second', 'third', 'link', 'tense', 'meaning'],
+  },
+  'problems.json': {
+    id: /^s2w-\d{3}$/, levels: [15, 25, 20], check: checkProblem, tag: 'topic',
+    fields: ['id', 'level', 'topic', 'stem', 'steps', 'stepValues', 'options', 'answer', 'check', 'checkValue', 'mistakes', 'hint', 'explain'],
+    mistakes: ['early', 'operation', 'skipped', 'near', 'constraint'],
+  },
+};
+
+/** A worker may add a mistake tag by giving it a ui key: in ui.json, or in a fragment waiting to be merged into it. */
+const extraTags = (() => {
+  const files = [path.join(SRC, 'ui.json')];
+  const frag = path.join(ROOT, 'docs-local/stage-b');
+  if (!srcArg && fs.existsSync(frag)) files.push(...fs.readdirSync(frag).filter((f) => /^ui-.*\.json$/.test(f)).map((f) => path.join(frag, f)));
+  const tags = new Set();
+  for (const f of files) {
+    let ui;
+    try { ui = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; } // a broken ui.json is reported by the walk below
+    for (const k of Object.keys(ui)) if (k.startsWith('s2.mistake.')) tags.add(k.slice('s2.mistake.'.length));
+  }
+  return tags;
+})();
+
+const plain = (s) => stripBold(s).replace(HINT_G, '$1').replace(/\s+/g, ' ').trim();
+const wordsOf = (s) => normForMatch(String(s)).split(' ').filter(Boolean);
+const optionText = (o) => (Array.isArray(o) ? o.map(plain).join(' ') : plain(o));
+
+/** 4 options that are arrays of exactly n words. */
+function checkWordOptions(opts, answer, n, w) {
+  if (!Array.isArray(opts) || opts.length !== 4) { err(w, `options must be an array of exactly 4 (got ${Array.isArray(opts) ? opts.length : typeof opts})`); return false; }
+  let ok = true;
+  opts.forEach((o, k) => {
+    if (!Array.isArray(o) || o.length !== n) { err(`${w}.options[${k}]`, `must be an array of exactly ${n} word(s) (got ${JSON.stringify(o)})`); ok = false; return; }
+    o.forEach((x, j) => { checkText(x, `${w}.options[${k}][${j}]`); if (typeof x !== 'string') ok = false; });
+  });
+  if (!Number.isInteger(answer) || answer < 0 || answer > 3) { err(w, `answer must be an integer 0–3 (got ${JSON.stringify(answer)})`); return false; }
+  if (ok && new Set(opts.map((o) => o.map(plain).join('|'))).size !== 4) err(w, `options are not distinct: ${JSON.stringify(opts)}`);
+  return ok;
+}
+
+function warnRepeats(stemText, opts, answer, w) {
+  const stemWords = new Set(wordsOf(stemText).filter((x) => HEB_LETTER.test(x) && x.length > 2));
+  const inOpts = opts.map((o) => new Set(wordsOf(optionText(o))));
+  for (const x of stemWords) {
+    const hits = inOpts.map((s, k) => (s.has(x) ? k : -1)).filter((k) => k >= 0);
+    if (hits.length === 1) warn(w, `"${x}" from the stem appears only in options[${hits[0]}]${hits[0] === answer ? ' (the answer)' : ''}`);
+  }
+}
+
+function checkPair(p, w) {
+  if (!RELATIONS.has(p.relation)) err(w, `unknown relation ${JSON.stringify(p.relation)}`);
+  const ro = p.relationOptions;
+  if (!Array.isArray(ro) || ro.length !== 3 || new Set(ro).size !== 3) err(w, `relationOptions must be 3 distinct relation ids (got ${JSON.stringify(ro)})`);
+  else {
+    ro.forEach((r) => { if (!RELATIONS.has(r)) err(w, `relationOptions: unknown relation ${JSON.stringify(r)}`); });
+    if (!ro.includes(p.relation)) err(w, `relationOptions must contain the relation "${p.relation}"`);
+  }
+  if (!Array.isArray(p.stem) || p.stem.length !== 2) { err(w, `stem must be a pair [first, second] (got ${JSON.stringify(p.stem)})`); return; }
+  p.stem.forEach((x, k) => checkText(x, `${w}.stem[${k}]`));
+  if (!checkWordOptions(p.options, p.answer, 2, w)) return;
+  const stem = p.stem.map(plain).join('|');
+  p.options.forEach((o, k) => { if (o.map(plain).join('|') === stem) err(w, `options[${k}] is the stem pair itself`); });
+  warnRepeats(p.stem.join(' '), p.options, p.answer, w);
+}
+
+function checkSentence(p, w) {
+  if (!SENTENCE_TYPES.has(p.type)) err(w, `unknown type ${JSON.stringify(p.type)}`);
+  checkText(p.stem, `${w}.stem`);
+  checkText(p.hint, `${w}.hint`);
+  if (typeof p.stem !== 'string') return;
+  const blanks = [...p.stem.replace(HINT_G, '$1').matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]);
+  const n = blanks.length;
+  if (n < 1 || n > 3 || blanks.some((b, i) => b !== String(i + 1))) { err(w, `blanks must be {1}..{n} (1–3 of them), once each and in reading order (got ${JSON.stringify(blanks)})`); return; }
+  if (/[א-ת֑-ׇ\d]\{\d\}|\{\d\}[א-ת\d]/.test(p.stem)) err(w, 'a blank must be a whole word: no letter may touch it');
+  if (!checkWordOptions(p.options, p.answer, n, w)) return;
+  warnRepeats(p.stem, p.options, p.answer, w);
+}
+
+function checkProblem(p, w) {
+  if (typeof p.topic !== 'string' || !p.topic) err(w, 'missing topic');
+  checkText(p.stem, `${w}.stem`);
+  checkText(p.hint, `${w}.hint`);
+  const n = Array.isArray(p.steps) ? p.steps.length : 0;
+  if (n < 1 || n > 3) err(w, `steps must be an array of 1–3 questions (got ${JSON.stringify(p.steps)})`);
+  else p.steps.forEach((x, k) => checkText(x, `${w}.steps[${k}]`));
+  const sv = p.stepValues;
+  if (!Array.isArray(sv) || sv.length !== n || !sv.every((x) => Number.isInteger(x) && x >= 0)) err(w, `stepValues must hold one whole number per step (got ${JSON.stringify(sv)} for ${n} step(s))`);
+  if (!Number.isInteger(p.checkValue) || p.checkValue < 0) err(w, `checkValue must be a whole number (got ${JSON.stringify(p.checkValue)})`);
+  let val;
+  try { val = evalCheck(p.check); } catch (e) { err(w, `check "${p.check}" failed: ${e.message}`); }
+  if (val !== undefined && val !== p.checkValue) err(w, `eval(check) = ${JSON.stringify(val)} but checkValue = ${JSON.stringify(p.checkValue)}`);
+  if (Array.isArray(sv) && sv.length && sv[sv.length - 1] !== p.checkValue) err(w, `the last stepValues entry is ${JSON.stringify(sv[sv.length - 1])} but checkValue = ${JSON.stringify(p.checkValue)}`);
+  if (!checkOptions(p.options, p.answer, w)) return;
+  p.options.forEach((o, k) => {
+    const ns = numbersIn(o);
+    if (ns.length !== 1) err(w, `options[${k}] ${JSON.stringify(o)} must hold exactly one number`);
+    else if (k === p.answer && ns[0] !== p.checkValue) err(w, `options[${k}] ${JSON.stringify(o)} is the answer but checkValue = ${JSON.stringify(p.checkValue)}`);
+    else if (k !== p.answer && ns[0] === p.checkValue) err(w, `options[${k}] ${JSON.stringify(o)} also carries the right answer`);
+  });
+  if (typeof p.hint === 'string' && numbersIn(p.hint).includes(p.checkValue) && !numbersIn(p.stem).includes(p.checkValue)) warn(w, `hint mentions the answer number ${p.checkValue}`);
+}
+
+function validateStage2(data, name) {
+  const spec = STAGE2[name];
+  if (!Array.isArray(data)) { err('', 'must be a JSON array'); return; }
+  const good = [];
+  data.forEach((p, i) => {
+    const w = `[${i}] ${p && p.id ? p.id : ''}`.trim();
+    if (!p || typeof p !== 'object' || Array.isArray(p)) { err(w, 'not an object'); return; }
+    good.push(p);
+    claimId(p.id, w);
+    if (typeof p.id === 'string' && !spec.id.test(p.id)) err(w, `id "${p.id}" must match ${spec.id.source}`);
+    checkLevel(p.level, w);
+    const extra = Object.keys(p).filter((k) => !spec.fields.includes(k));
+    if (extra.length) err(w, `unknown field(s) ${extra.join(', ')}`);
+    checkText(p.explain, `${w}.explain`);
+    spec.check(p, w);
+    const m = p.mistakes;
+    if (!Array.isArray(m) || m.length !== 4) { err(w, `mistakes must be an array of exactly 4 (got ${JSON.stringify(m)})`); return; }
+    m.forEach((t, k) => {
+      if ((t === null) !== (k === p.answer)) err(w, `mistakes[${k}] is ${JSON.stringify(t)}: null exactly at the answer (${p.answer})`);
+      else if (t !== null && !spec.mistakes.includes(t) && !extraTags.has(t)) err(w, `mistakes[${k}]: unknown tag ${JSON.stringify(t)} (a new tag needs a ui key s2.mistake.<tag>)`);
+    });
+  });
+  spec.levels.forEach((want, k) => {
+    const got = good.filter((p) => p.level === k + 1).length;
+    if (got !== want) err('', `level ${k + 1} has ${got} item(s), the contract says ${want}`);
+  });
+  const pos = positionStats(good);
+  const total = pos.reduce((a, b) => a + b, 0);
+  if (total && pos.some((c) => c / total < 0.2 || c / total > 0.3)) warn('', `uneven answer positions [${pos.join(', ')}]: each should be 20–30%`);
+  const withOpts = good.filter((p) => Array.isArray(p.options) && p.options.length === 4 && p.options[p.answer] != null);
+  const longest = withOpts.filter((p) => { const len = p.options.map((o) => optionText(o).length); return len.every((l, k) => k === p.answer || l < len[p.answer]); }).length;
+  if (longest / withOpts.length > 0.4) warn('', `the right option is the longest in ${longest} of ${withOpts.length} items (chance is about a quarter)`);
+  const tags = {};
+  for (const p of good) tags[p[spec.tag]] = (tags[p[spec.tag]] || 0) + 1;
+  pushStats(`stage2/${name}`, good, ` | right option longest in ${longest}`);
+  stats.push(`  ${spec.tag}: ${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
+}
+
 // ---------------------------------------------------------------- ui.json
 function validateUi(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) { err('', 'must be a flat JSON object'); return; }
@@ -578,7 +740,14 @@ for (const file of files) {
   else if (rel.startsWith('passages/')) validatePassage(data, path.basename(rel, '.json'));
   else if (rel === 'bonus/shape-series.json') validateShapeSeries(data);
   else if (rel.startsWith('bonus/')) validateBonus(data, path.basename(rel));
+  else if (rel.startsWith('stage2/') && Object.hasOwn(STAGE2, rel.slice(7))) validateStage2(data, rel.slice(7));
   else warn('', 'unknown file (not in SCHEMA.md); skipped');
+}
+
+for (const name of Object.keys(STAGE2)) {
+  currentFile = `stage2/${name}`;
+  // shortcut: a warning while Stage B is being built; make it an error at release
+  if (!fs.existsSync(path.join(SRC, 'stage2', name))) warn('', 'file is missing');
 }
 
 const inTarget = (line) => {

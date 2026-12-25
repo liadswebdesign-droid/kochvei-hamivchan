@@ -2,9 +2,11 @@
 // { t, skill, id, correct, tries, ms, [sim], [task], [type] }) and the simulation history.
 import { itemFromId } from '../gen/index.js';
 import { seqText } from './shapes.js';
+import { planets } from '../config.js';
 
 export const READING_TYPES = ['detail', 'vocab', 'reference', 'purpose', 'not-answered', 'synonyms', 'inference', 'why', 'title', 'sequence'];
 const SKILL_ORDER = ['exercises', 'missing', 'inequality', 'wordProblems', 'riddles', 'bonus'];
+export const STAGE2_SKILLS = planets.map((p) => p.id); // the space world, listed after the Stage A rows
 
 // Reading ids look like "<passage id>-q<n>" (content/SCHEMA.md); old log lines carry no question type.
 export const passageOf = (qid) => String(qid).replace(/-q\d+$/, '');
@@ -34,6 +36,7 @@ export function accuracy(log, readingTypes) {
       const i = READING_TYPES.indexOf(k.slice(8));
       return 100 + (i < 0 ? 99 : i);
     }
+    if (STAGE2_SKILLS.includes(k)) return 300 + STAGE2_SKILLS.indexOf(k);
     return SKILL_ORDER.indexOf(k);
   };
   return Object.values(acc)
@@ -114,7 +117,8 @@ const SHAPE = { triangle: '△', square: '□', circle: '○' };
 const riddleText = (rows, ask) => rows.map((r) => r.terms.map((x) => EMOJI[x] || x).join('+') + '=' + r.total).join('   ') + '   ?' + (EMOJI[ask] || ask);
 
 // A one-line text for a logged item id, for the "recent mistakes" list. `ctx` = { wordProblems, pictureRiddles, bonus,
-// questions } where `questions` maps a reading question id to its stem.
+// questions, stage2 } where `questions` maps a reading question id to its stem. A generated Stage B item is a drawing
+// with no text of its own: { key } names a ui key that says so.
 export function describeItem(id, ctx) {
   const gen = itemFromId(id);
   if (gen) {
@@ -124,8 +128,16 @@ export function describeItem(id, ctx) {
       const term = (x) => x.replace(/S/g, SHAPE[d.shape]);
       return { text: d.terms.map(term).join(' ' + d.ops[0] + ' ') + ' = ' + d.total, math: true };
     }
-    return { text: gen.expr.map((x) => (x && x.blank ? '__' : x)).join(' '), math: true };
+    if (gen.expr) return { text: gen.expr.map((x) => (x && x.blank ? '__' : x)).join(' '), math: true };
   }
+  if (/^g:/.test(id)) return { key: /^g:s2d:/.test(id) ? 'parent.mistakes.digits' : 'parent.mistakes.figure' };
+  const s2 = ctx.stage2 || { pairs: [], sentences: [], problems: [] };
+  const pair = s2.pairs.find((x) => x.id === id);
+  if (pair) return { text: pair.stem.join(' : ') };
+  const sentence = s2.sentences.find((x) => x.id === id);
+  if (sentence) return { text: sentence.stem.replace(/\{\d\}/g, '___') };
+  const problem = s2.problems.find((x) => x.id === id);
+  if (problem) return { text: problem.stem };
   const wp = ctx.wordProblems.find((x) => x.id === id);
   if (wp) return { text: wp.stem };
   const pr = ctx.pictureRiddles.find((x) => x.id === id);

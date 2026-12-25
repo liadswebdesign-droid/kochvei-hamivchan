@@ -9,13 +9,15 @@
 //     games: { <gameId>: { best, plays } },
 //     starsSeen: null | number }            star total the map last showed (drives the "stars fly in" moment)
 //
-// Rules (paced so the 24 stickers last until the test on 30.11): the FIRST practice session of each calendar day that
+// Rules (paced so the first 24 stickers lasted until the test on 30.11; 25–36 came with Stage B, and an album that was
+// full before simply has 12 empty places again): the FIRST practice session of each calendar day that
 // ends with 3 stars, every 5th finished session, a daily streak of 2/4/6/8/10 days, and every finished mock exam.
 // Once the album is full each reward becomes a gold star (r.gold), so a reward never silently disappears.
 // The mock exam (T6) calls
 // onMockComplete(profile) — or awardSticker(profile, 'mock') directly — and shows <StickerReward> with the result.
 import { STICKER_COUNT, STREAK_MILESTONES, STICKER_EVERY_SESSIONS } from '../config.js';
-import { getRewardsRaw, saveRewardsRaw, withDefaults } from './storage.js';
+import { getRewardsRaw, saveRewardsRaw, withDefaults, getProgress, saveProgress, skillState, countFinishedSession } from './storage.js';
+import { sessionStars } from './session.js';
 
 export const REASONS = ['three-stars', 'five-sessions', 'streak', 'mock'];
 
@@ -106,6 +108,24 @@ export function awardSticker(profile, reason, now = new Date()) {
 
 // Call when a practice session ends. Returns the stickers earned (possibly []).
 export const onPracticeComplete = (profile, summary, now = new Date()) => update(profile, (r) => practiceRewards(r, summary, now));
+
+// A planet session (space world) ended: the same bookkeeping as an island session (the end of screens/Practice.jsx).
+// Level, best rating and session counter of the skill, the parent's rounds per day, stickers and streak. `results` =
+// [{ firstTry, solved }], one per question. The star of each solved question is added as it is answered, not here.
+// Returns the summary the Results screen shows.
+export function finishPlanetSession(profile, { skill, results }, now = new Date()) {
+  const pid = pidOf(profile);
+  const mistakes = results.filter((r) => !r.firstTry).length;
+  const rating = sessionStars(mistakes);
+  const p = getProgress(pid);
+  const s = skillState(p, skill);
+  const levelUp = rating === 3 && s.level < 3;
+  p.skills[skill] = { ...s, sessions: s.sessions + 1, best: Math.max(s.best, rating), level: levelUp ? s.level + 1 : s.level };
+  countFinishedSession(p, now);
+  saveProgress(pid, p);
+  const stickers = onPracticeComplete(profile, { rating }, now);
+  return { skill, rating, total: results.length, firstTry: results.length - mistakes, starsEarned: results.filter((r) => r.solved).length, levelUp, level: p.skills[skill].level, reviewAdded: mistakes, stickers };
+}
 
 // For T6: the mock exam finished. Gives the 'mock' sticker and counts the day for the streak.
 export const onMockComplete = (profile, now = new Date()) =>

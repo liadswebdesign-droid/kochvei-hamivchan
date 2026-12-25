@@ -41,7 +41,7 @@ describe('storage shape guards', () => {
       save('p:x:simrun', bad);
       expect(getProgress('x')).toEqual({ stars: 0, skills: {} });
       expect(skillState(getProgress('x'), 'missing')).toEqual({ level: 1, best: 0, sessions: 0 });
-      expect(getSettings('x')).toEqual({ sound: true, timeMode: 'timed', dailyGoal: 3 });
+      expect(getSettings('x')).toEqual({ sound: true, timeMode: 'timed', dailyGoal: 3, world: 'sea', testDate2: null });
       expect(getRewardsRaw('x')).toEqual(bad === WRONG[0] ? {} : null); // {} is a (blank) object: fine
       expect(getRewards('x').stickers).toEqual({});
       expect(getRun('x')).toBe(null);
@@ -52,7 +52,7 @@ describe('storage shape guards', () => {
     expect(skillState(p, 'missing')).toEqual({ level: 1, best: 0, sessions: 0 });
     expect(skillState(p, 'exercises')).toEqual({ level: 3, best: 2, sessions: 7, readingDone: 1 });
     save('p:x:settings', { sound: false, dailyGoal: 'lots' });
-    expect(getSettings('x')).toEqual({ sound: false, timeMode: 'timed', dailyGoal: 3 });
+    expect(getSettings('x')).toEqual({ sound: false, timeMode: 'timed', dailyGoal: 3, world: 'sea', testDate2: null });
     save('p:x:simrun', { simId: 'sim-2', answers: {} });
     expect(getRun('x')).toEqual({ simId: 'sim-2', answers: {} });
     save('p:x:rewards', { stickers: null, unseen: {}, gold: 2, starsSeen: 14 });

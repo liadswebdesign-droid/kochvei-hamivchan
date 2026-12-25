@@ -72,6 +72,9 @@ the run fails with `codex app-server connection closed`).
    repeated question stem, a repeated option) anywhere in src has the same id, appears once in `disagreements.json`
    with every place under `occurrences`, and one decision resolves all of them (test: "global decisions" in
    `test/house.test.mjs`). A rule that should hold for a word in *every* sentence is a house rule, not a decision.
+   **Exception, `stage2/`** (Stage B banks): a string that is a single word (an option such as כי or שקט) also hashes its
+   file and path, so the same word in two questions gets two ids; and the `context` of every stage2 string is its whole
+   question (stem, options, hint, explanation), so a one-word option is judged with its sentence.
 4a. **Groups and parallel adjudication** (`lib/adjudicate.mjs`, tests in `test/adjudicate.test.mjs`). Every
    disagreement belongs to a **group** `g-…` = sha(bare word ␟ each vocalizer's form ␟ hint ␟ Dicta's top 3
    alternatives): the same word split the same way in different sentences is one group. A ruling on the group id
@@ -113,6 +116,15 @@ and cost), `lint-report.json`, `skeleton-errors.json`, `handoff/` (Claude handof
   `בָּאֲוִויר`) puts the vowel and dagesh on the FIRST letter and leaves the second bare. Dicta does the same; Claude
   marks the second (`כַּווֶּרֶת`). `doubledVowelOnFirst()` moves the marks to the first letter, except when the second
   ו is holam male / shuruk (`מִצְווֹת`).
+
+## Prefixes before digits
+
+- ב, ל, כ are constant (house rule `prefix-before-digit`): `בְּ־2`, `לְ־12`, `כְּ־5`. ה and ש are constant too: `הַ־6`, `שֶׁ־8`.
+- ו and מ follow the number word **as read aloud**, with the gender of the noun; the first word of a compound decides
+  (35 = שלושים וחמש). They are `w-` decisions, one per place (`batch-s2-02`), because both vocalizers write one form everywhere.
+  - `וּ־` before a sheva or ב ו מ פ: 2, 8, 12, 18, 30–39, 80–89, 100, 200, masculine 3 and 13, feminine 13, 17, 19.
+    `וַ־` before a hataf: 15, 50–59, masculine 5. Otherwise `וְ־`.
+  - `מֵ־` before א ה ח ע: 1, 4, 5, 10, 11, 14, 15, 20–29, 40–59, 400–599, 1000. Otherwise `מִ־`.
 
 ## Ktiv-haser repair (LLM outputs)
 

@@ -172,3 +172,42 @@ test('extract: one-letter answer labels (א, ד׳) stay bare and are not extract
   assert.deepEqual(errors, []);
   assert.deepEqual(items.map((i) => i.pathStr), ['w']);
 });
+
+test('stage2: the context of every string is its whole question', () => {
+  const dir = stage2Fixture();
+  const { items } = extract(dir, ['stage2/sentences.json', 'ui.json']);
+  const whole = 'אכלנו {1} שבענו. כי אבל קראו שוב. שבענו, כי אכלנו.';
+  const first = items.filter((i) => i.file === 'stage2/sentences.json' && i.pathStr.startsWith('[0]'));
+  assert.equal(first.length, 5);
+  for (const it of first) assert.equal(it.context, whole);
+  assert.equal(items.find((i) => i.pathStr === '[1].hint').context.includes('אכלנו'), false); // never another question
+  assert.equal(items.find((i) => i.file === 'ui.json').context, 'כי'); // other files: as before
+});
+
+test('stage2: a one-word string has its own id in every question; every other id stays global', () => {
+  const dir = stage2Fixture();
+  const { items } = extract(dir, ['stage2/sentences.json', 'ui.json']);
+  const at = (p, f = 'stage2/sentences.json') => items.find((i) => i.file === f && i.pathStr === p);
+  const a = at('[0].options[0][0]');
+  const b = at('[1].options[0][0]');
+  assert.equal(a.text, 'כי');
+  assert.equal(b.text, 'כי');
+  assert.notEqual(wordId(a, 0), wordId(b, 0));
+  // the same word outside stage2: the plain global id (word + text + occurrence)
+  assert.equal(wordId(at('a', 'ui.json'), 0), wordId({ words: ['כי'], text: 'כי' }, 0));
+  assert.notEqual(wordId(a, 0), wordId(at('a', 'ui.json'), 0));
+  // a longer stage2 string: global as well, so one ruling covers a repeated hint
+  assert.equal(wordId(at('[0].hint'), 0), wordId(at('[1].hint'), 0));
+  assert.equal(wordId(at('[0].hint'), 0), wordId({ words: ['קראו', 'שוב'], text: 'קראו שוב.' }, 0));
+});
+
+function stage2Fixture() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nikud-test-'));
+  fs.mkdirSync(path.join(dir, 'stage2'));
+  fs.writeFileSync(path.join(dir, 'stage2/sentences.json'), JSON.stringify([
+    { id: 's2s-001', stem: 'אכלנו {1} שבענו.', options: [['כי'], ['אבל']], answer: 0, hint: 'קראו שוב.', explain: 'שבענו, כי אכלנו.' },
+    { id: 's2s-002', stem: 'רצנו {1} איחרנו.', options: [['כי'], ['או']], answer: 0, hint: 'קראו שוב.', explain: 'איחרנו, ולכן רצנו.' },
+  ]));
+  fs.writeFileSync(path.join(dir, 'ui.json'), JSON.stringify({ a: 'כי' }));
+  return dir;
+}

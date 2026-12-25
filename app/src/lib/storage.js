@@ -123,11 +123,14 @@ export function logAttempt(pid, entry) {
 export const getLog = (pid) => loadList(pk(pid, 'log'));
 
 // ---- per-profile settings: the ONE settings store (sounds read it, the parent screen writes it) ---------------------
-// kh:p:<id>:settings = { sound: bool, timeMode: 'timed' | 'free', dailyGoal: n }   Missing keys fall back to defaults.
+// kh:p:<id>:settings = { sound: bool, timeMode: 'timed' | 'free', dailyGoal: n, world: 'sea' | 'space',
+//                        testDate2: null | 'YYYY-MM-DD' }   Missing keys fall back to defaults.
 //   sound     soft sounds on/off (lib/sound.js)
 //   timeMode  default mode offered on the mock-exam start screen
 //   dailyGoal sessions per day, shown on the parent dashboard
-export const defaultSettings = () => ({ sound: true, timeMode: 'timed', dailyGoal: 3 });
+//   world     the map the app opens on (the last one visited): sea = Stage A, space = Stage B
+//   testDate2 the day of the Stage B test, set by a parent; null = not known yet
+export const defaultSettings = () => ({ sound: true, timeMode: 'timed', dailyGoal: 3, world: 'sea', testDate2: null });
 
 // The first parent-screen build kept ONE device-wide blob at kh:settings. On first read it seeds the own settings of
 // every profile that has none yet, and is then removed, so a device that already chose "sound off" keeps it.
@@ -148,6 +151,7 @@ export function saveSettings(pid, patch) {
   save(pk(pid, 'settings'), s);
   return s;
 }
+export const getWorld = (pid) => (getSettings(pid).world === 'space' ? 'space' : 'sea');
 export const isSoundOn = (pid) => getSettings(pid).sound !== false;
 
 // ---- rewards blob (T5, shape owned by lib/rewards.js) ---------------------------------------------------------------

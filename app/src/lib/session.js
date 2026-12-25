@@ -1,9 +1,11 @@
 // Builds practice sessions per island and applies the light spaced-repetition rules.
 import { SESSION_SIZE, MAX_REVIEW_PER_SESSION } from '../config.js';
-import { exercise, missing, inequality, pictureRiddle, digitRiddle, itemFromId, solveRiddle } from '../gen/index.js';
+import * as gen from '../gen/index.js';
 import { newSeed } from '../gen/rng.js';
 import { loadPassage } from './content.js';
 import { getReview, saveReview, getLog } from './storage.js';
+
+const { exercise, missing, inequality, pictureRiddle, digitRiddle, itemFromId, solveRiddle } = gen;
 
 const shuffle = (a) => {
   const b = a.slice();
@@ -21,12 +23,77 @@ export const prItem = (r) => ({ id: r.id, skill: 'riddles', kind: 'mc', level: r
 // `seq` = the tiles of a shape-pattern item (bonus/shape-series.json); absent for the word/number bonus banks.
 const bonusItem = (b) => ({ id: b.id, skill: 'bonus', kind: 'mc', type: b.type, level: b.level, stem: b.stem, options: b.options, answer: b.answer, explain: b.explain, ...(b.seq ? { seq: b.seq } : {}) });
 
+
+// ---- Stage B (space world) ---------------------------------------------------------
+// Written banks (content/src/stage2/*.json) → item shape. `hintText` / `explain` are plain strings; `mistakes[i]` is the
+// mistake tag of wrong option i (ui key s2.mistake.<tag>), null at the answer.
+const s2Item = (skill, b, type, extra) => ({ id: b.id, sig: b.id, skill, kind: 'mc', level: b.level, type, stem: b.stem, options: b.options, answer: b.answer, mistakes: b.mistakes, explain: b.explain, ...extra });
+// stem [first, second], options 4 × [first, second], relationOptions = the 3 relation ids of the naming step.
+export const pairItem = (p) => s2Item('s2-words', p, p.relation, { relation: p.relation, relationOptions: p.relationOptions });
+// stem with {1} {2} {3} blanks, options 4 × [one word per blank].
+export const sentenceItem = (s) => s2Item('s2-sentences', s, s.type, { hintText: s.hint });
+// steps = short questions that lead to the solution, stepValues = the number each one gives.
+export const s2ProblemItem = (w) => s2Item('s2-problems', w, w.topic, { hintText: w.hint, steps: w.steps, stepValues: w.stepValues });
+
+const S2_BANK = { 's2-words': ['pairs', pairItem], 's2-sentences': ['sentences', sentenceItem], 's2-problems': ['problems', s2ProblemItem] };
+const isS2 = (skill) => /^s2-/.test(skill);
+const DIGIT_SHARE = 0.25; // of a problems session: generated digit puzzles; the rest is written problems
+
+function s2Written(skill, content) {
+  if (!S2_BANK[skill]) return [];
+  const [key, convert] = S2_BANK[skill];
+  return ((content.stage2 && content.stage2[key]) || []).map(convert);
+}
+// gen/index.js may not export STAGE2_MAKERS yet: a skill without makers has no generated items.
+const s2Makers = (skill) => (gen.STAGE2_MAKERS && gen.STAGE2_MAKERS[skill]) || [];
+export const planetAvailable = (skill, content) => s2Written(skill, content).length > 0 || s2Makers(skill).length > 0;
+
+// How many of `n` questions are generated: all or none when only one source exists.
+function s2GeneratedCount(n, written, makers) {
+  if (!makers.length) return 0;
+  return written.length ? Math.round(n * DIGIT_SHARE) : n;
+}
+
+// The levels of a chapter, in order: a climb from 1 to 3, with an easy question in the middle and at the end.
+export function chapterLevels(n) {
+  const easy = new Set([Math.floor(n / 2), n - 1]);
+  const climb = n - easy.size;
+  let r = 0;
+  return Array.from({ length: n }, (_, i) => (easy.has(i) ? 1 : 1 + Math.round((2 * r++) / Math.max(climb - 1, 1))));
+}
+
+// A chapter run (test look): n different questions of one planet. When a level has run out, the nearest level fills in
+// (the easier one first); when everything has run out the chapter is shorter. Returns { items }, [] = planet not ready.
+export function buildChapter({ skill, content, n = 10 }) {
+  const written = shuffle(s2Written(skill, content));
+  const makers = shuffle(s2Makers(skill));
+  const slots = shuffle(Array.from({ length: n }, (_, i) => i));
+  const generated = new Set(slots.slice(0, s2GeneratedCount(n, written, makers)));
+  const taken = new Set();
+  let turn = 0;
+  const make = (level) => {
+    const it = generate(1, [...makers.slice(turn % makers.length), ...makers.slice(0, turn % makers.length)], level, taken)[0];
+    turn += 1;
+    return it;
+  };
+  const pick = (level) => {
+    let best = -1;
+    written.forEach((w, i) => {
+      const d = (x) => Math.abs(x.level - level) + (x.level > level ? 0.5 : 0);
+      if (best < 0 || d(w) < d(written[best])) best = i;
+    });
+    return best < 0 ? undefined : written.splice(best, 1)[0];
+  };
+  const items = chapterLevels(n).map((level, i) => (generated.has(i) ? make(level) || pick(level) : pick(level) || make(level)));
+  return { items: items.filter(Boolean) };
+}
+
 // Fill `n` generated items with distinct signatures.
 function generate(n, makers, level, taken) {
   const out = [];
   let guard = 0;
-  while (out.length < n && guard++ < 500) {
-    const make = makers[out.length % makers.length];
+  while (makers.length && out.length < n && guard < 500) {
+    const make = makers[guard++ % makers.length]; // by turn, so a maker that ran out of new items cannot block the rest
     const it = make(level, newSeed());
     if (taken.has(it.sig)) continue;
     taken.add(it.sig);
@@ -66,6 +133,13 @@ async function resolveReview(e, content) {
     const b = content.bonus.find((x) => x.id === e.id);
     return b ? bonusItem(b) : null;
   }
+  if (isS2(e.skill)) {
+    const bank = s2Written(e.skill, content);
+    const b = bank.find((x) => x.id === e.id);
+    if (b) return b;
+    // Not proof that the question is gone: its generator is not in this build, or its bank did not load. Keep the entry.
+    return /^g:/.test(e.id) || !bank.length ? undefined : null;
+  }
   if (e.skill === 'reading') {
     if (!e.ref || !content.passages.some((p) => p.id === e.ref)) return null;
     let p;
@@ -104,12 +178,13 @@ function mayResolve(e, content) {
   if (e.skill === 'wordProblems') return has(content.wordProblems);
   if (e.skill === 'riddles') return has(content.pictureRiddles);
   if (e.skill === 'bonus') return has(content.bonus);
+  if (isS2(e.skill)) return has(s2Written(e.skill, content));
   if (e.skill === 'reading') return !!e.ref && content.passages.some((p) => p.id === e.ref);
   return false;
 }
 
 export function islandAvailable(skill, content) {
-  if (skill === 'mock') return content.passages.length > 0 && content.wordProblems.length > 0;
+  if (skill === 'mock') return ((content.examPassages && content.examPassages.length) || content.passages.length) > 0 && content.wordProblems.length > 0;
   if (skill === 'bonus') return content.bonus.length > 0;
   if (skill === 'reading') return content.passages.length > 0;
   if (skill === 'wordProblems') return content.wordProblems.length > 0;
@@ -135,6 +210,11 @@ export async function buildSession({ pid, skill, level, sessions, content, readi
     fresh = pickContent(content.wordProblems.filter((w) => !taken.has(w.id)), room, level, pid).map(wpItem);
   } else if (skill === 'bonus') {
     fresh = pickContent(content.bonus.filter((b) => !taken.has(b.id)), room, level, pid).map(bonusItem);
+  } else if (isS2(skill)) {
+    const written = s2Written(skill, content).filter((w) => !taken.has(w.id));
+    const makers = shuffle(s2Makers(skill));
+    const hand = pickContent(written, room - s2GeneratedCount(room, written, makers), level, pid);
+    fresh = shuffle([...hand, ...generate(room - hand.length, makers, level, taken)]);
   }
   // Review items are spread through the session rather than bunched at the start.
   const items = fresh.slice();

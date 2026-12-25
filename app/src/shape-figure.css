@@ -1,0 +1,223 @@
+/* Stage B shape figures (components/ShapeFigure.jsx). Left to right inside the RTL page. */
+.s2f,
+.s2f-opt {
+  direction: ltr;
+  --t: clamp(56px, calc((100cqi - 40px - (var(--len, 6) - 1) * 10px) / var(--len, 6)), 124px);
+  --t3: clamp(64px, 24cqi, 116px);
+  --cell: clamp(26px, 9cqi, 50px);
+}
+.s2f-md {
+  --t: clamp(48px, calc((100cqi - 40px - (var(--len, 6) - 1) * 10px) / var(--len, 6)), 92px);
+  --t3: 84px;
+  --cell: clamp(24px, 8cqi, 40px);
+}
+.s2f-sm {
+  --t: 52px;
+  --t3: 48px;
+  --cell: 22px;
+}
+.s2f-svg,
+.s2f-carpet {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.s2f-hatch {
+  fill: none;
+  stroke-linecap: round;
+}
+.s2f-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.s2f-start {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.s2f-table {
+  display: grid;
+  grid-template-columns: repeat(3, var(--t3));
+  justify-content: center;
+  gap: 8px;
+}
+.s2f-tile {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--t);
+  aspect-ratio: 1;
+  padding: 5px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.s2f-table .s2f-tile {
+  width: var(--t3);
+}
+.s2f-sm .s2f-tile {
+  padding: 3px;
+  border-width: 2px;
+  border-radius: 11px;
+}
+.s2f-ask {
+  border: 3px dashed var(--coral-deep);
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+  font: 600 calc(var(--t) * 0.46) / 1 var(--f-display);
+}
+.s2f-filled {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.s2f-carpet {
+  width: min(100%, calc(var(--cell) * 10));
+  margin-inline: auto;
+}
+.s2f-edge {
+  fill: none;
+  stroke: #2d2442;
+  stroke-width: 2;
+}
+.s2f-hole {
+  fill: #fff;
+  stroke: #d8552a;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 3.5;
+}
+.s2f-found,
+.s2f-twin {
+  fill: none;
+  stroke: #1f7f4a;
+  stroke-width: 2.4;
+}
+.s2f-twin {
+  stroke: #d8552a;
+  stroke-width: 3;
+}
+.s2f-q {
+  fill: #d8552a;
+  font: 600 26px var(--f-display);
+  text-anchor: middle;
+}
+.s2f-opt {
+  display: inline-block;
+  width: clamp(72px, 15cqi, 112px);
+}
+.s2f-opt.s2f-md {
+  width: 88px;
+}
+.s2f-opt.s2f-sm {
+  width: 56px;
+}
+.s2f-opt.s2f-opt-piece {
+  box-sizing: border-box;
+  width: calc(var(--cell) * var(--w));
+  max-width: 100%;
+  border: 2px solid #2d2442;
+}
+
+/* the rule player */
+.s2f-player {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.s2f-player > * {
+  max-width: 100%;
+}
+.s2f-player .s2f-carpet {
+  width: calc(var(--cell) * 10);
+}
+.s2f-lit {
+  background: var(--hint);
+}
+.s2f-now {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 4px var(--coral-soft);
+}
+.s2f-filled.s2f-now {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--green-soft);
+}
+.s2f-again {
+  min-width: 120px;
+  min-height: 56px;
+  padding: 8px 24px;
+  border: 3px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 20px var(--f-text);
+}
+.s2f-again:disabled {
+  color: var(--ink-soft);
+}
+.s2f-still {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s2f-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.s2f-then {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s2f-turn,
+  .s2f-slide,
+  .s2f-pop {
+    animation: s2f-turn 700ms var(--ease-in-out) both;
+    transform-origin: 50px 50px;
+  }
+  .s2f-slide {
+    animation-name: s2f-slide;
+  }
+  .s2f-slow {
+    animation-duration: 1200ms;
+  }
+  .s2f-pop {
+    animation: s2f-pop 420ms var(--ease-out) both;
+  }
+  .s2f-svg.s2f-pop {
+    transform-origin: center;
+  }
+  .s2f-late {
+    animation-delay: 220ms;
+  }
+}
+@keyframes s2f-turn {
+  from {
+    transform: rotate(var(--from));
+  }
+}
+@keyframes s2f-slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes s2f-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}

@@ -370,12 +370,11 @@
   height: 88%;
   display: grid;
   place-items: center;
+  container-type: size; /* the sticker is the largest square that fits the slot, wide or tall */
 }
 .album-sticker .sticker {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  max-height: 100%;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
 }
 .album-sticker.wiggle .sticker {
   animation: wiggle 480ms var(--ease-out);

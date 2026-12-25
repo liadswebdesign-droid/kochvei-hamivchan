@@ -7,7 +7,8 @@ import { getSims } from '../lib/simStore.js';
 import {
   hasPin, setPin, checkPin, makeGate, checkGate, lockedFor, resetProfileData, deleteProfile,
 } from '../lib/parentData.js';
-import { accuracy, minutesPerDay, sessionsOn, recentMistakes, withTrend, describeItem, passageOf, bucketOf } from '../lib/stats.js';
+import { accuracy, minutesPerDay, sessionsOn, recentMistakes, withTrend, describeItem, passageOf, bucketOf, STAGE2_SKILLS } from '../lib/stats.js';
+import { TEST2_WINDOW } from '../config.js';
 import { Companion, Btn, Rich } from '../components/Bits.jsx';
 import { NumPad } from '../components/NumPad.jsx';
 import { UiIcon } from '../components/Icons.jsx';
@@ -16,6 +17,8 @@ import { telemetryConfigured, deviceCode, isTelemetryOff, setTelemetryOff } from
 const SKILL_LABEL = {
   exercises: 'parent.skill.exercises', missing: 'parent.skill.missing', inequality: 'parent.skill.inequality',
   wordProblems: 'parent.skill.wordProblems', riddles: 'parent.skill.riddles', bonus: 'parent.skill.bonus',
+  's2-words': 'parent.skill.s2-words', 's2-sentences': 'parent.skill.s2-sentences', 's2-problems': 'parent.skill.s2-problems',
+  's2-numbers': 'parent.skill.s2-numbers', 's2-shapes': 'parent.skill.s2-shapes',
 };
 const TYPE_LABEL = {
   detail: 'parent.type.detail', vocab: 'parent.type.vocab', reference: 'parent.type.reference', purpose: 'parent.type.purpose',
@@ -176,13 +179,16 @@ function Card({ title, children, cls = '' }) {
   );
 }
 
+// Rows that share a heading: reading question types, and the Stage B skills. Other rows have none.
+const groupOf = (key) => (key.startsWith('reading:') ? 'parent.reading' : STAGE2_SKILLS.includes(key) ? 'parent.stage2' : null);
+
 function AccuracyBars({ rows }) {
   if (!rows.length) return <p class="pempty">{t('parent.nodata')}</p>;
   return (
     <ul class="pbars">
       {rows.map((r, i) => [
-        r.key.startsWith('reading:') && !(i > 0 && rows[i - 1].key.startsWith('reading:')) ? <li class="pbar-group" key={'g' + r.key}>{t('parent.reading')}</li> : null,
-        <li class={`pbar ${r.pct >= 80 ? 'good' : r.pct >= 50 ? 'mid' : 'low'} ${r.key.startsWith('reading:') ? 'sub' : ''}`} key={r.key}>
+        groupOf(r.key) && !(i > 0 && groupOf(rows[i - 1].key) === groupOf(r.key)) ? <li class="pbar-group" key={'g' + r.key}>{t(groupOf(r.key))}</li> : null,
+        <li class={`pbar ${r.pct >= 80 ? 'good' : r.pct >= 50 ? 'mid' : 'low'} ${groupOf(r.key) ? 'sub' : ''}`} key={r.key}>
           <span class="pbar-name">{r.key.startsWith('reading:') ? typeLabel(r.key) : labelFor(r.key)}</span>
           <span class="pbar-track" aria-hidden="true"><span style={{ width: r.pct + '%' }} /></span>
           <span class="pbar-val"><bdi>{r.pct}%</bdi></span>
@@ -255,7 +261,7 @@ function Mistakes({ list, ctx, readingTypes }) {
         const d = describeItem(e.id, ctx);
         return (
           <li class="pmist-item" key={e.id}>
-            <span class={`pmist-text ${d.math ? 'math' : ''}`}><bdi dir={d.math ? 'ltr' : 'auto'}><Rich text={d.text} /></bdi></span>
+            <span class={`pmist-text ${d.math ? 'math' : ''}`}><bdi dir={d.math ? 'ltr' : 'auto'}><Rich text={d.key ? t(d.key) : d.text} /></bdi></span>
             <span class="pmist-tags">
               <span class="ptag">{labelFor(bucketOf(e, readingTypes))}</span>
               {e.sim && <span class="ptag sim">{t('parent.mistakes.sim')}</span>}
@@ -345,7 +351,7 @@ function Dashboard({ profiles, activeId, content, onClose, onChanged }) {
         sims,
         recent,
         readingTypes,
-        ctx: { wordProblems: content.wordProblems, pictureRiddles: content.pictureRiddles, bonus: content.bonus, questions },
+        ctx: { wordProblems: content.wordProblems, pictureRiddles: content.pictureRiddles, bonus: content.bonus, stage2: content.stage2, questions },
       });
     })();
     return () => (alive = false);
@@ -427,6 +433,18 @@ function Dashboard({ profiles, activeId, content, onClose, onChanged }) {
             <div class="prow">
               <span class="prow-lbl">{t('parent.set.goal')}</span>
               <Stepper value={settings.dailyGoal} min={1} max={10} onChange={(v) => update({ dailyGoal: v })} />
+            </div>
+            <div class="prow">
+              <label class="prow-lbl" for="test-date-2">{t('parent.set.testDate2')}</label>
+              <span class="pdate">
+                <input id="test-date-2" type="date" class="pdate-in" min={TEST2_WINDOW.from.slice(0, 4) + '-01-01'} value={settings.testDate2 || ''} onChange={(e) => e.currentTarget.validity.valid && update({ testDate2: e.currentTarget.value || null })} />
+                {settings.testDate2 && (
+                  <button type="button" class="corner-btn pdate-x" onClick={() => update({ testDate2: null })} aria-label={t('parent.set.testDate2.clear')}>
+                    <UiIcon id="close" size={24} />
+                  </button>
+                )}
+              </span>
+              {!settings.testDate2 && <span class="pdate-note">{t('parent.set.testDate2.note')}</span>}
             </div>
             <div class="prow danger-row">
               <button type="button" class="dangerbtn" onClick={() => setConfirm('reset')}>{t('parent.set.reset', { name: profile.name })}</button>

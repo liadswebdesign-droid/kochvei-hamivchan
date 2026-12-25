@@ -1,0 +1,433 @@
+/* The play of the planets of numbers and shapes (planets/numbers.jsx, planets/shapes.jsx). It is loaded before planet.css,
+   so every rule that changes the frame of a run names the figure it is for.
+   Wide figures (number figures, rows of shapes): the figure on top at full width, the answers under it.
+   Tables and carpets: the frame of the other planets, figure and answers side by side in landscape. */
+
+/* ---- the figure ----------------------------------------------------------------------------------------------------------- */
+.nf-fig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.nf-fig > .numfig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nf-lesson {
+  width: min(560px, 100%);
+  margin-inline: auto;
+  aspect-ratio: 458 / 348; /* three machines: the first one keeps its place while the others arrive */
+}
+.nf-lesson .numfig {
+  width: 100%;
+}
+/* a number she is trying on: coral, not yet the green of the right one */
+.is-trying .numfig .nf-gap.is-filled {
+  fill: #fff0e6;
+  stroke: #d8552a;
+}
+.is-trying .numfig .nf-found {
+  fill: var(--ink);
+}
+.is-trying .s2f-filled {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+}
+.is-trying .s2f-found {
+  stroke: #d8552a;
+}
+/* like the paper of the test: no colours */
+.is-exam .numfig .nf-line:not([fill='none']) {
+  fill: #fff;
+}
+.is-exam .numfig,
+.is-exam .s2f,
+.ch-page .choice .s2f-opt {
+  filter: grayscale(1);
+}
+.is-exam .s2f-ask {
+  background: #fff;
+}
+
+/* ---- shapes: sizes. The carpet and its pieces share one scale, so a piece of another size is seen as such ---------------- */
+.sf-q,
+.fig-view {
+  container-type: inline-size;
+}
+.sf-stage .s2f {
+  --t: clamp(44px, calc((100cqi - 40px - (var(--len, 6) - 1) * 10px) / var(--len, 6)), var(--tile-max, 132px));
+  --t3: clamp(64px, calc((100cqi - 16px) / 3), var(--table-max, 116px));
+  --cell: min(var(--sf-cell, 42px), 10cqi);
+}
+.s2f-opt.s2f-lg {
+  width: var(--opt, 100px);
+  max-width: 100%;
+}
+.s2f-opt.s2f-opt-piece.s2f-lg {
+  --cell: var(--sf-cell, 42px);
+  width: calc(var(--cell) * var(--w));
+}
+.solution-line .s2f-opt.s2f-lg {
+  --opt: 64px;
+  --cell: 26px;
+}
+.choice:has(.s2f-opt) {
+  justify-content: center;
+}
+.planet-screen .choice:has(.s2f-opt) .choice-text {
+  flex: 0 1 auto;
+  display: grid;
+}
+.choice.wrong .s2f-opt {
+  position: relative;
+  opacity: 0.55;
+}
+.choice.wrong .s2f-opt::after { /* crossed out, as wrong words and numbers are */
+  content: '';
+  position: absolute;
+  inset: calc(50% - 2px) -6px auto;
+  height: 4px;
+  rotate: -45deg;
+  background: #b83f18;
+}
+.lit-1 .s2f-tile:nth-child(-n + 3),
+.lit-2 .s2f-tile:nth-child(n + 4):nth-child(-n + 6) {
+  background: var(--hint);
+  border-color: var(--hint-line);
+}
+
+/* ---- practice: a wide figure on top ----------------------------------------------------------------------------------------- */
+.play-main:not(.lesson):has(.nf-q, .sf-row) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.play-main:not(.lesson):has(.nf-q, .sf-row) .play-q {
+  max-height: none;
+}
+.planet-screen .play-main:not(.lesson) .qcard:has(.nf-q, .sf-row) {
+  margin-block: auto;
+  gap: 14px;
+  padding: 18px 30px 22px;
+}
+.planet-screen .play-main:not(.lesson) .qcard:has(.nf-q) {
+  flex: 1 1 auto;
+  max-height: 580px;
+}
+.play-main .nf-q {
+  flex: 1 1 0;
+  min-height: 200px;
+}
+.play-main .nf-q:has(.numfig-nfr, .numfig-nfm) {
+  min-height: 250px;
+}
+.planet-screen .qcard:has(.nf-q, .sf-q) .instr {
+  text-align: center;
+}
+.nf-puzzle {
+  display: contents;
+}
+.choice .big-n {
+  white-space: nowrap;
+}
+/* in the second try the hints need the height; what is asked is known by now */
+.planet-screen .phase-hint .qcard:has(.nf-q, .sf-q) .instr {
+  display: none;
+}
+.planet-screen .phase-hint:has(.nf-q, .sf-q, .nf-puzzle) .bubble {
+  padding: 12px 16px 14px;
+}
+.planet-screen .phase-hint:has(.nf-q, .sf-q, .nf-puzzle) .bubble p {
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  /* answers on the right, the main button on the left. When the companion has something to say it takes the left side, and
+     the button moves under the answers: that leaves the figure as much height as possible. */
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a:not(:has(.s2-solution)) {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-content: center;
+    column-gap: 20px;
+    padding-inline: 6px;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a:not(:has(.s2-solution)) .play-scroll {
+    display: contents;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a .choices {
+    grid-area: 1 / 1;
+    align-self: center;
+    padding-block: 6px 12px;
+    margin: 0;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a :is(.bubble, .s2-cheer) {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    margin: 0 0 12px;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a .play-foot {
+    grid-area: 1 / 2;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-a:has(.bubble, .s2-cheer) .play-foot {
+    grid-area: 2 / 1;
+    min-height: 0;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-row) .play-foot .btn-ghost {
+    padding-inline: 20px;
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-q, .nf-puzzle) .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-q, .nf-puzzle) .choice {
+    flex-direction: row;
+    gap: 14px;
+    min-height: 88px;
+    padding: 8px;
+  }
+  .play-main:has(.sf-carpet) .choice {
+    gap: 8px;
+  }
+  .play-main:has(.sf-carpet) .choice-label {
+    width: 40px;
+    height: 40px;
+  }
+  .play-main:has(.sf-carpet) {
+    --sf-cell: clamp(30px, calc((50vw - 92px) / 10), 50px);
+  }
+  .play-main:has(.sf-matrix) {
+    --opt: 88px;
+  }
+  .play-main.phase-hint:has(.sf-carpet) {
+    --sf-cell: clamp(30px, calc((50vw - 192px) / 10), 44px);
+  }
+  .play-main.phase-hint:has(.sf-matrix) .choice {
+    --opt: 72px;
+    min-height: 80px;
+  }
+}
+
+/* ---- the explanation takes the whole screen: rule and work on the right, figure on the left ------------------------------- */
+.play-main:has(.fig-explain) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.play-main:has(.fig-explain) .play-q {
+  display: none;
+}
+.play-main .s2-solution:has(.fig-explain) {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding-block: 16px 18px;
+}
+.s2-solution:has(.fig-explain) {
+  container: solution / inline-size;
+}
+.fig-explain {
+  display: grid;
+  gap: 16px;
+}
+.play-main:has(.sf-explain) {
+  --table-max: 92px;
+  --sf-cell: 38px;
+}
+.fig-explain .fig-rule {
+  text-align: start;
+}
+.fig-explain .fig-work,
+.fig-explain .fig-work li {
+  text-wrap: pretty;
+}
+.nf-explain .nf-fig {
+  height: clamp(200px, 38dvh, 330px);
+}
+.nf-explain .nf-fig:has(.numfig-nfr, .numfig-nfm) {
+  height: clamp(250px, 44dvh, 380px);
+}
+@container solution (min-width: 800px) {
+  .fig-explain {
+    grid-template: 'rule view' auto 'work view' 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+  .fig-rule {
+    grid-area: rule;
+  }
+  .fig-view {
+    grid-area: view;
+    align-self: center;
+  }
+  .fig-work {
+    grid-area: work;
+  }
+}
+
+/* ---- the chapter ------------------------------------------------------------------------------------------------------------- */
+.ch-page:has(.nf-q, .sf-row) {
+  grid-template: 'q' auto 'a' auto 's' auto / minmax(0, 1fr);
+}
+.ch-page .nf-q {
+  height: clamp(220px, calc(100dvh - 530px), 420px);
+}
+.ch-page .nf-q:has(.numfig-nfr, .numfig-nfm) {
+  height: clamp(252px, calc(100dvh - 530px), 420px);
+}
+.ch-page:has(.nf-q, .sf-q) {
+  gap: 20px 44px;
+  padding-block: 20px 24px;
+}
+.ch-page .choice:has(.big-n, .s2f-opt) {
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  min-height: 84px;
+  padding: 8px;
+}
+.ch-page .choice:has(.s2f-opt) .choice-label {
+  width: 40px;
+  height: 40px;
+}
+.ch-page:has(.sf-carpet) {
+  --sf-cell: 40px;
+}
+@media (orientation: landscape) and (min-width: 900px) {
+  .ch-page:has(.sf-carpet, .sf-matrix, .nf-puzzle) .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* tables and carpets in landscape: the solution goes under the answers, where there is room */
+@media (orientation: landscape) and (min-width: 900px) {
+  .ch-page.with-solution:has(.sf-carpet, .sf-matrix) {
+    grid-template: 'q a' auto 'q s' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+/* the solution there stands next to the question, which already shows the number in its place */
+.ch-page .nf-explain .fig-view {
+  display: none;
+}
+
+/* ---- the lesson ----------------------------------------------------------------------------------------------------------------- */
+.lesson-options:has(.s2f-opt) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lesson-options .choice:has(.s2f-opt) {
+  padding: 12px 8px;
+}
+.lesson:has(.sf-carpet) {
+  --sf-cell: 42px;
+}
+/* reduced motion: two carpets, one under the other, instead of a moving one */
+.lesson:has(.s2f-still .s2f-carpet) {
+  --sf-cell: min(42px, calc((100dvh - 330px) / 14));
+}
+
+/* ---- portrait -------------------------------------------------------------------------------------------------------------------- */
+@media (orientation: portrait), (max-width: 899px) {
+  .lesson:has(.s2f-still .s2f-carpet) {
+    --sf-cell: min(42px, calc((56dvh - 150px) / 14));
+  }
+  .play-main:not(:has(.s2f-still)):has(.sf-carpet) {
+    --sf-cell: min(44px, calc((100vw - 130px) / 12.5));
+  }
+  .play-main .nf-q:not(:has(.numfig-nfr, .numfig-nfm)) {
+    max-height: 330px;
+  }
+  .phase-hint:has(.sf-matrix) {
+    --table-max: 88px;
+  }
+  .play-main.phase-hint:has(.sf-carpet) {
+    --sf-cell: min(38px, calc((100vw - 130px) / 12.5));
+  }
+  .play-main:not(.lesson):has(.nf-q, .sf-q, .nf-puzzle) .choice {
+    flex-direction: column;
+    min-height: 108px;
+    padding: 8px 4px 12px;
+  }
+  .ch-page .choice:has(.s2f-opt) {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* ---- phones: one column that scrolls as a whole, the main button always at the bottom ------------------------------------------- */
+@media (max-width: 699px), (max-height: 560px) {
+  .play-main.play-main:has(.nf-q, .sf-q, .nf-puzzle, .nf-lesson, .fig-explain) {
+    --sf-cell: min(34px, calc((100vw - 45px) / 10.2));
+    display: block;
+    overflow-y: auto;
+    padding: 4px 8px 0;
+  }
+  .play-main:has(.nf-q, .sf-q, .nf-puzzle, .nf-lesson, .fig-explain) :is(.play-q, .play-scroll) {
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 10px;
+  }
+  .planet-screen :is(.lesson, .play-main:not(.lesson)) .qcard:has(.nf-q, .sf-q, .nf-lesson) {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    padding: 14px 8px 18px;
+  }
+  .lesson:has(.sf-stage) {
+    --opt: 76px;
+    --sf-cell: 34px;
+  }
+  .play-main .nf-q {
+    flex: none;
+    height: 320px;
+  }
+  .play-main:has(.nf-q, .sf-q, .nf-puzzle, .nf-lesson, .fig-explain) .play-foot {
+    position: sticky;
+    bottom: 0;
+  }
+  .play-main .nf-q:has(.nf-cut),
+  .ch-page .nf-q:has(.nf-cut),
+  .nf-explain .nf-fig.nf-cut {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .play-main .s2-solution:has(.fig-explain) {
+    padding: 18px 12px 22px;
+  }
+  .ch-page:has(.nf-q, .sf-q) {
+    padding-inline: 8px;
+  }
+  .ch-main:has(.nf-q, .sf-q) {
+    padding-inline: 8px;
+  }
+  .sf-stage .s2f {
+    --t: clamp(36px, calc((100cqi - 32px - var(--len, 6) * 5px) / var(--len, 6)), var(--tile-max, 132px));
+  }
+  .sf-stage .s2f-row {
+    gap: 5px;
+  }
+}
+.nf-cut {
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 4px;
+}
+.nf-group {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 2px;
+}
+.nf-group + .nf-group {
+  padding-top: 14px;
+  border-top: 3px dotted #cfc6dd;
+}
+.nf-window {
+  overflow: hidden;
+  width: calc(var(--span) * 0.66px); /* digits of 40 units → 26px */
+}
+.nf-window > .numfig {
+  max-width: none;
+  width: calc(var(--all) * 0.66px);
+  margin-inline: calc(var(--from) * -0.66px) 0;
+}

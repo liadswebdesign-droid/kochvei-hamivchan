@@ -28,7 +28,7 @@ export const COMPANION_ALIASES = { dragon: 'baby-dragon', rocket: 'kitten-astron
 export const companionId = (id) => COMPANION_ALIASES[id] || id;
 
 // ---- T5: sticker album + mini-games ---------------------------------------------------------------------------------
-export const STICKER_COUNT = 24; // public/art/stickers/sticker-01..24.webp
+export const STICKER_COUNT = 36; // public/art/stickers/sticker-01..36.webp (25–36: space, added for Stage B)
 export const STREAK_MILESTONES = [2, 4, 6, 8, 10];
 export const STICKER_EVERY_SESSIONS = 5;
 // skill = the practice skill a game trains (the attempt log tags every game attempt with `game` and this skill).
@@ -48,4 +48,18 @@ export const islands = [
   { id: 'riddles', titleKey: 'island.riddles', instrKey: 'instr.riddles', color: '#b49af0', deep: '#7a5cc9', icon: 'shapes' },
   { id: 'bonus', titleKey: 'island.bonus', color: '#ffd84d', deep: '#c9a21f', icon: 'gift' },
   { id: 'mock', titleKey: 'island.mock', color: '#f4837d', deep: '#b9473f', icon: 'flag' },
+];
+
+// ---- Stage B: the "space" world -------------------------------------------------------------------------------------
+// The planned window of the Stage B test. The space map shows it until a parent sets the exact day (settings.testDate2).
+export const TEST2_WINDOW = { from: '2027-03-01', to: '2027-04-30' };
+
+// Planets on the space map, same shape as `islands` plus `img` (public/art/space). `id` is the practice skill. While an
+// image file does not exist the map draws a planet from `color` / `deep` (screens/SpaceMap.jsx).
+export const planets = [
+  { id: 's2-words', titleKey: 's2.planet.words', instrKey: 's2.instr.words', color: '#ffb45e', deep: '#b8641a', icon: 'swap', img: 'art/space/planet-words.webp' },
+  { id: 's2-sentences', titleKey: 's2.planet.sentences', instrKey: 's2.instr.sentences', color: '#86d65c', deep: '#3f7f22', icon: 'bubble', img: 'art/space/planet-sentences.webp' },
+  { id: 's2-problems', titleKey: 's2.planet.problems', instrKey: 's2.instr.problems', color: '#ff9ec4', deep: '#b93a72', icon: 'bulb', img: 'art/space/planet-problems.webp' },
+  { id: 's2-numbers', titleKey: 's2.planet.numbers', instrKey: 's2.instr.numbers', color: '#7cb8ff', deep: '#2f68b8', icon: 'blank', img: 'art/space/planet-numbers.webp' },
+  { id: 's2-shapes', titleKey: 's2.planet.shapes', instrKey: 's2.instr.shapes', color: '#c3a4ff', deep: '#7146c4', icon: 'shapes', img: 'art/space/planet-shapes.webp' },
 ];

@@ -27,7 +27,7 @@ export function Results({ profile, summary, onAgain, onMap, onAlbum }) {
         <p class="results-msg">{msg}</p>
         <p class="results-score">{t('results.score', { n: firstTry, total })}</p>
         <p class="results-earned">
-          <StarIcon size={30} /> <span>+{starsEarned}</span>
+          <StarIcon size={30} /> <bdi dir="ltr">+{starsEarned}</bdi>
         </p>
         {levelUp && <p class="results-level">{t('results.levelUp', { n: level })}</p>}
         {reviewAdded > 0 && <p class="results-review">{t('results.reviewAdded', { n: reviewAdded })}</p>}

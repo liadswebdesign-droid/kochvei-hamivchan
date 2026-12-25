@@ -22,6 +22,9 @@ export const simNumber = (id) => (id === ENDLESS ? ENDLESS : Number(String(id).r
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const inRange = (x) => x.level >= 2 && x.level <= 3;
 
+// The passages a simulation draws from: the exam-only pool, or the practice bank when a build has no exam content.
+export const simPool = (content) => (content.examPassages && content.examPassages.length ? content.examPassages : content.passages);
+
 // ---- picking -----------------------------------------------------------------
 // Passages of one kind, best first: level 2–3 ascending (so #1 is the gentlest), then anything else.
 export function rankPassages(passages, kind) {
@@ -86,8 +89,8 @@ function planOne(n, content, ctx, r, endlessSeed) {
   let short = false;
 
   // Reading: one informational + one story passage.
-  const rankInf = rankPassages(content.passages, 'informational');
-  const rankStory = rankPassages(content.passages, 'story');
+  const rankInf = rankPassages(simPool(content), 'informational');
+  const rankStory = rankPassages(simPool(content), 'story');
   const pickPassage = (rank) => {
     if (!rank.length) return null;
     if (random) return rank[Math.floor(r.next() * Math.min(rank.length, 12))];
@@ -157,7 +160,7 @@ export function defValid(def, content) {
   if (!def || def.v !== 1 || ![def.passageIds, def.C, def.D].every(Array.isArray)) return false;
   const has = (list, id) => list.some((x) => x.id === id);
   return (
-    def.passageIds.every((id) => has(content.passages, id)) &&
+    def.passageIds.every((id) => has(simPool(content), id)) &&
     def.C.every((id) => has(content.wordProblems, id)) &&
     def.D.every((id) => id.startsWith('g:') || has(content.pictureRiddles, id))
   );

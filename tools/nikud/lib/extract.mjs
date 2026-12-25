@@ -53,6 +53,9 @@ function walkStrings(node, p, out) {
   }
 }
 
+// Stage B banks: an option is often ONE word ("כי", "שקט"), whose reading depends on the question it belongs to.
+const isStage2 = (file) => file.startsWith('stage2/');
+
 const isPassage = (json) => json && !Array.isArray(json) && Array.isArray(json.paragraphs);
 
 function unitGroup(json, p) {
@@ -121,6 +124,13 @@ export function extract(srcDir, files) {
         }
       }
     }
+    // Stage B: the context of every string is its whole question (stem, options, hint, explanation).
+    if (isStage2(file)) {
+      for (const [, list] of groups) {
+        const whole = list.map((it) => it.text).join(' ');
+        for (const it of list) it.context = whole;
+      }
+    }
     for (const [group, list] of groups) {
       const joins = list.map((it, i) => {
         const next = list[i + 1];
@@ -136,10 +146,15 @@ export function extract(srcDir, files) {
   return { items, units, errors };
 }
 
-/** Stable id of one word occurrence: skeleton word + the item's source text + which occurrence of that word it is. */
+/**
+ * Stable id of one word occurrence: skeleton word + the item's source text + which occurrence of that word it is.
+ * A one-word string of a stage2/ file also hashes its place (file + path): its text says nothing about its meaning, so
+ * the same word in two questions gets two decisions. All other ids are global per sentence.
+ */
 export function wordId(item, wordIndex) {
   const w = looseSkeleton(item.words[wordIndex]);
   let occ = 0;
   for (let i = 0; i < wordIndex; i++) if (looseSkeleton(item.words[i]) === w) occ++;
-  return 'w-' + sha(`${w}␟${looseSkeleton(item.text)}␟${occ}`, 12);
+  const place = item.file && isStage2(item.file) && item.words.length === 1 ? `␟${item.file}␟${item.pathStr}` : '';
+  return 'w-' + sha(`${w}␟${looseSkeleton(item.text)}␟${occ}${place}`, 12);
 }

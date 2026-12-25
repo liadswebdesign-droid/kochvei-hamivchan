@@ -1,0 +1,68 @@
+/* Number figures (components/NumberFigure.jsx). Always left to right inside the RTL page, on a light card. */
+.numfig {
+  display: block;
+  direction: ltr;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.numfig .nf-line {
+  stroke: #3a2d4f;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.numfig .nf-thin {
+  stroke: #3a2d4f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.numfig .nf-num {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 40px;
+  fill: #2d2442;
+  text-anchor: middle;
+}
+/* the missing number: white, a dashed coral outline and a question mark */
+.numfig .nf-gap {
+  fill: #fff;
+  stroke: #d8552a;
+  stroke-width: 4;
+  stroke-dasharray: 9 7;
+  stroke-linejoin: round;
+}
+.numfig .nf-ask {
+  fill: #d8552a;
+}
+.numfig .nf-gap.is-filled {
+  fill: #e3f6ea;
+  stroke: #1f7f4a;
+  stroke-dasharray: none;
+}
+.numfig .nf-found {
+  fill: #17653a;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-pop 420ms var(--ease-out) both;
+}
+@keyframes nf-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .numfig .nf-found {
+    animation: none;
+  }
+}
