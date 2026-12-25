@@ -1,10 +1,14 @@
 // Pieces the planet modules share: the direction arrow, the answer line of an explanation, and the guided lesson of the
 // "discover" stop.
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../lib/content.js';
 import { sfx } from '../lib/sound.js';
 import { Companion, Btn, StemText } from '../components/Bits.jsx';
 import { UiIcon } from '../components/Icons.jsx';
+
+// The screens that phone.css lays out (same condition there). No tablet is that narrow, or that low in landscape.
+const PHONE = '(max-width: 599px), (orientation: landscape) and (max-height: 500px)';
+export const isPhone = () => typeof matchMedia === 'function' && matchMedia(PHONE).matches;
 
 // Points left: from the first word (on the right) to the second one.
 export const ToLeft = ({ size = 34 }) => (
@@ -66,6 +70,12 @@ export function Lesson({ companion, examples, onDone }) {
       setCrossed([...crossed, i]);
     }
   };
+  const talk = useRef(null);
+  useEffect(() => { // a phone scrolls the lesson as one page: from the top, down to the companion's new words
+    if (!isPhone()) return;
+    talk.current.closest('.play-main').scrollTop = 0;
+    (talk.current.nextElementSibling || talk.current).scrollIntoView({ block: 'nearest' });
+  }, [at, picked]);
   const say = beat ? beat.say : right ? task.yes : picked != null ? task.no : task.ask;
 
   return (
@@ -85,7 +95,7 @@ export function Lesson({ companion, examples, onDone }) {
       </section>
       <section class="play-a">
         <div class="play-scroll">
-          <div class="s2-say" role="status">
+          <div class="s2-say" role="status" ref={talk}>
             <Companion id={companion} size={132} mood={right ? 'happy' : undefined} />
             <p key={at.ex + '.' + at.beat + '.' + picked}><StemText text={say} /></p>
           </div>

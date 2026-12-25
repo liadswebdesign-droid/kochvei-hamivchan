@@ -46,7 +46,7 @@ const Dialog = ({ title, text, children }) => (
 const QuestionPage = ({ module, item, n, children, solution, ...q }) => {
   const instr = instrOf(module, item);
   return (
-    <article class={`ch-page ${solution ? 'with-solution' : ''}`} key={n}>
+    <article class={`ch-page ${solution ? 'with-solution' : ''} ${n > 1 ? 'q-later' : ''}`} key={n}>
       <div class="ch-q">
         <p class="ch-instr"><span class="ch-n">{n}</span>{instr && <span><Rich text={instr} /></span>}</p>
         <module.Question item={item} attempt={1} exam {...q} />

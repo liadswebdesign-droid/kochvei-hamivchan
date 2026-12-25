@@ -15,6 +15,7 @@ import { Chapter } from '../planets/Chapter.jsx';
 import { useTapGuard } from '../planets/parts.jsx';
 import { Sky, PlanetArt } from './SpaceMap.jsx';
 import '../planets/planet.css';
+import '../planets/phone.css';
 
 // The device's back button: inside a stop it leads to the path, on the path to the space map. One history entry is kept
 // for as long as a planet is open; it is reused on the next visit, so entries never pile up.

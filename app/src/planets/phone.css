@@ -1,0 +1,1359 @@
+/* Phones (the same condition as isPhone in parts.jsx; no tablet matches it). Loaded after planet.css.
+   A question and its four answers share one screen: a low top bar, the task line only on the first question, answers
+   that can be short in one row, figures as tall as the rest leaves. What is longer scrolls as ONE page under the top
+   bar, and the main button stays on a bar of its own at the bottom edge, which has its own height in the page.
+   Also here, further down: the two maps, profile creation, results and album on a phone.
+   `#app` in front: these rules replace the tablet's, whatever the order and weight of those. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
+  #app .planet-screen {
+    --side: 10px;
+    --bar: #32267a; /* the sky at the bottom edge */
+    --first: 0px;
+  }
+  #app .play-main {
+    --fig-h: calc(100dvh - 190px - clamp(78px, 11.8dvh, 98px) - var(--first)); /* what bars, card and one row of answers leave for a figure */
+  }
+  #app .play-main:not(.q-later):has(.nf-q) {
+    --first: 30px; /* the task line of the first question */
+  }
+  #app .play-main:not(.q-later):has(.sf-q) {
+    --first: 74px;
+  }
+  #app .play-main:not(.lesson, .phase-answer) {
+    --first: 0px;
+  }
+  #app .play-main.phase-correct {
+    --first: 62px; /* room for the praise */
+  }
+
+  /* ---- bars ---- */
+  #app .planet-screen > .ptop,
+  #app .ch-top {
+    gap: 10px;
+    height: auto;
+    padding: max(6px, env(safe-area-inset-top)) 12px 4px;
+  }
+  #app .planet-screen .corner-btn {
+    width: 48px;
+    height: 48px;
+  }
+  #app .planet-screen .corner-btn .uicon {
+    width: 28px;
+    height: 28px;
+  }
+  #app .planet-h {
+    font-size: 24px;
+  }
+  #app .planet-screen .dots {
+    gap: 6px;
+  }
+  #app .planet-screen .dot {
+    width: 12px;
+    height: 12px;
+  }
+  #app .planet-screen .ptop-count {
+    min-width: 0;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  #app .planet-screen .btn {
+    min-height: 52px;
+    padding-inline: 18px;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  /* ---- practice and lesson: one page that scrolls, the button bar under it ---- */
+  #app .play-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 2px var(--side) 0;
+    scroll-padding: 4px 0 calc(76px + env(safe-area-inset-bottom));
+  }
+  #app .play-main.is-prep {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: 12px;
+  }
+  #app .play-q {
+    flex: none;
+    max-height: none;
+    margin-block: auto 0;
+    padding: 0;
+    overflow: visible;
+  }
+  #app .play-main:has(.fig-explain) .play-q {
+    display: none;
+  }
+  #app .play-a {
+    display: contents;
+  }
+  #app .play-scroll {
+    flex: none;
+    min-height: auto;
+    margin-block: 0 auto;
+    padding: 0 0 4px;
+    gap: 10px;
+    overflow: visible;
+  }
+  #app .play-scroll > * {
+    margin-block: 0;
+  }
+  #app .play-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    min-height: 0;
+    margin: 0 calc(-1 * var(--side));
+    padding: 12px var(--side) calc(10px + env(safe-area-inset-bottom));
+    gap: 10px;
+    background: linear-gradient(180deg, transparent, var(--bar) 12px);
+  }
+  #app .play-foot:not(:has(.btn)) {
+    display: none;
+  }
+  #app .play-foot .btn {
+    flex: 1 1 0;
+    max-width: 320px;
+  }
+  #app .play-foot .btn-ghost {
+    flex: 0 1 auto;
+  }
+
+  /* ---- the question card ---- */
+  #app .planet-screen .qcard {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    margin-block: 0;
+    gap: 10px;
+    padding: 12px 12px 14px;
+    border-radius: 24px;
+    box-shadow: 0 5px 0 var(--plate-shadow);
+  }
+  #app .planet-screen .qcard .instr {
+    font-size: 17px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #app :is(.q-later, .phase-hint, .phase-correct, .phase-explain, .is-prep) .qcard .instr {
+    display: none; /* what is asked is known by now */
+  }
+  #app .review-tag {
+    position: absolute;
+    top: -8px;
+    inset-inline-start: 16px;
+    z-index: 1;
+    padding: 5px 12px 6px;
+  }
+  #app .prep-btn {
+    min-height: 48px;
+    padding: 4px 18px;
+    border-width: 2px;
+    font-size: 20px;
+  }
+
+  /* ---- answers ---- */
+  #app .planet-screen .choices,
+  #app .planet-screen .phase-hint .choices {
+    gap: 9px;
+  }
+  #app .planet-screen .choices .choice,
+  #app .planet-screen .lesson-options .choice,
+  #app .planet-screen .prep-choice {
+    gap: 10px;
+    min-height: clamp(50px, 8.4dvh, 72px);
+    padding: 5px 12px;
+    border-radius: 18px;
+    border-width: 3px;
+  }
+  #app .planet-screen .choice-label {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  #app .planet-screen .choice-text {
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  #app :is(.phase-hint, .phase-correct) .choices-list,
+  #app .planet-screen .phase-hint .choices-list {
+    gap: 7px;
+  }
+  #app .planet-screen :is(.phase-hint, .phase-correct) .choices-list .choice {
+    min-height: 50px;
+    padding-block: 2px;
+  }
+  /* numbers and shapes: the four in one row, the letter above */
+  #app .planet-screen .choices:has(.big-n, .s2f-opt) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .planet-screen .choices .choice:has(.big-n, .s2f-opt) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: clamp(78px, 11.8dvh, 98px);
+    padding: 5px 2px 7px;
+  }
+  #app .choice:has(.big-n, .s2f-opt) .choice-label {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+  }
+  #app .planet-screen .choice:has(.big-n) .choice-text {
+    flex: none;
+  }
+  #app .big-n {
+    font-size: clamp(30px, 4.5dvh, 36px);
+  }
+
+  /* ---- feedback ---- */
+  #app .planet-screen .bubble {
+    gap: 10px;
+    padding: 10px 14px 12px;
+  }
+  #app .planet-screen .bubble .companion {
+    --size: 44px !important;
+  }
+  #app .planet-screen .bubble p {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  #app .s2-cheer {
+    gap: 12px;
+    padding: 2px 18px;
+  }
+  #app .s2-cheer .companion {
+    --size: 64px !important;
+    margin-block: -8px 0;
+  }
+  #app .s2-cheer .cheer {
+    font-size: 26px;
+  }
+  #app .s2-cheer .star-pop svg {
+    width: 44px;
+    height: 44px;
+  }
+  #app .s2-solution {
+    padding: 14px 16px 18px;
+    border-radius: 24px;
+  }
+  #app .s2-solution p {
+    font-size: 20px;
+    line-height: 1.55;
+  }
+  #app .s2-solution .bubble-title {
+    font-size: 23px;
+  }
+  #app .s2-solution .solution-line {
+    margin: 4px 0 10px;
+  }
+  #app .solution-line .choice-label {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  #app .solution-line .big-n {
+    font-size: 28px;
+  }
+  #app .s2-explain {
+    gap: 10px;
+  }
+  #app .s2-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* ---- words ---- */
+  #app .docks {
+    gap: 10px;
+  }
+  #app .pair {
+    grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+  }
+  #app .bridge {
+    width: 58px;
+  }
+  #app .play-main:not(.lesson) .docks:has(.pair ~ .pair:not(.pair-empty)) .capsule-n {
+    display: none; /* two pairs: which word is first can be seen */
+  }
+  #app .capsule {
+    min-height: 0;
+    padding: 5px 4px 8px;
+    border-width: 4px;
+    border-radius: 30px;
+  }
+  #app .capsule-n {
+    font-size: 17px;
+  }
+  #app .capsule-word {
+    font-size: clamp(24px, 3.7dvh, 29px);
+  }
+  #app .capsule.long .capsule-word {
+    font-size: 24px;
+  }
+  #app .play-main:not(.lesson) .pair-empty {
+    display: none; /* the second pair arrives with the answer */
+  }
+  #app .rel {
+    padding: 7px 12px 9px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  #app .pair-line {
+    gap: 2px 10px;
+  }
+  #app .pair-list {
+    gap: 4px;
+    font-size: 21px;
+  }
+  #app .pair-list li {
+    gap: 10px;
+  }
+  #app .prep {
+    gap: 9px;
+  }
+  #app .prep-pick .prep-ask {
+    padding: 0 4px;
+    font-size: 24px;
+  }
+  #app .prep-note {
+    min-height: 48px;
+    padding: 6px 14px 8px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  /* ---- sentences: "read again" sits in the title bar of the radio ---- */
+  #app .radio {
+    position: relative;
+    border-width: 4px;
+    border-radius: 22px;
+  }
+  #app .radio-top {
+    min-height: 48px;
+    padding: 4px 12px;
+    font-size: 18px;
+  }
+  #app .radio-top svg {
+    display: none;
+  }
+  #app .radio-text {
+    padding: 6px 10px 10px;
+    font-size: clamp(22px, 3.3dvh, 26px);
+    line-height: 1.85;
+  }
+  #app .gap {
+    min-width: 76px;
+    padding-inline: 8px;
+  }
+  #app .gap.filled { /* a long fill wraps inside its gap; the comma after it stays with it */
+    max-width: calc(100% - 14px);
+    white-space: normal;
+  }
+  #app .static {
+    width: 64px;
+  }
+  #app .again-btn {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 12px;
+    gap: 7px;
+    background: none;
+    color: #fff;
+    font-size: 17px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  #app .again-btn .uicon {
+    width: 22px;
+    height: 22px;
+  }
+  #app .words-dots {
+    margin-inline: 6px;
+  }
+
+  /* ---- problems ---- */
+  #app .mission {
+    gap: 8px;
+  }
+  #app .mission-tag {
+    padding: 3px 14px 5px;
+    font-size: 19px;
+  }
+  #app .story {
+    font-size: clamp(21px, 3dvh, 24px);
+    line-height: 1.6;
+  }
+  #app .clues {
+    gap: 6px;
+  }
+  #app .clues li {
+    gap: 10px;
+    padding: 5px 12px 7px;
+    font-size: 20px;
+  }
+  #app .clue-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  #app .clue-number {
+    font-size: 40px;
+  }
+  #app .board {
+    gap: 6px;
+  }
+  #app .board li {
+    padding: 4px 12px 6px;
+  }
+  #app .board-q {
+    font-size: 18px;
+  }
+  #app .board-v {
+    font-size: 26px;
+  }
+  #app .steps .prep-ask {
+    padding: 8px 16px 10px;
+    font-size: 21px;
+  }
+  #app .step-n {
+    font-size: 18px;
+  }
+  #app .step-pad {
+    gap: 12px;
+  }
+  #app .step-pad .numpad {
+    grid-template-columns: repeat(3, 60px);
+    gap: 9px;
+  }
+  #app .step-pad .key {
+    height: 50px;
+    border-radius: 16px;
+    font-size: 30px;
+  }
+  #app .step-side {
+    gap: 9px;
+  }
+  #app .step-side .btn {
+    padding-inline: 8px;
+  }
+  #app .step-value {
+    height: 64px;
+    font-size: 40px;
+  }
+  #app .text-btn {
+    min-height: 48px;
+    padding: 4px;
+    font-size: 19px;
+  }
+
+  /* ---- number figures. --u = pixels per drawing unit: as large as width and height allow, with one or two pictures
+     side by side; the digits are 40 units, so 0.5 is a digit of 20px ---- */
+  #app .nf-q {
+    container-type: inline-size;
+  }
+  #app .play-main .nf-q {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  #app .nf-fig:not(.nf-cut) {
+    height: auto;
+  }
+  #app .nf-fig:not(.nf-cut) > .numfig {
+    position: static;
+    height: auto;
+    max-height: var(--fig-h);
+  }
+  #app .nf-cut {
+    --wide: 202;
+    --tall: 263;
+    gap: 8px 0;
+  }
+  #app .nf-cut:has(.numfig-nft) { --wide: 256; --tall: 226; }
+  #app .nf-cut:has(.numfig-nfp) { --wide: 322; --tall: 272; }
+  #app .nf-cut:has(.numfig-nff) { --wide: 228; --tall: 219; }
+  #app .nf-cut:has(.numfig-nfb) { --wide: 256; --tall: 208; }
+  #app .nf-cut:has(.numfig-nfh) { --wide: 244; --tall: 266; }
+  #app .nf-group {
+    --one: min(99cqi / var(--wide), (var(--fig-h) - var(--n) * 8px) / var(--n) / var(--tall));
+    --two: min(49cqi / var(--wide), (var(--fig-h) - var(--n2) * 8px) / var(--n2) / var(--tall));
+    --u: clamp(0.5px, max(var(--one), var(--two), 33cqi / var(--wide)), 0.86px);
+    gap: 8px 0;
+  }
+  #app .play-main .nf-explain {
+    --fig-h: max(200px, calc(100dvh - 435px));
+  }
+  #app .play-main .nf-explain .nf-fig {
+    height: auto;
+  }
+  #app .nf-group + .nf-group {
+    padding-top: 8px;
+  }
+  #app .nf-group:has(.numfig-nfm) { /* the two halves of a row of machines meet again */
+    --u: calc(100cqi / 580);
+  }
+  #app .nf-group:has(.numfig-nfa) {
+    --u: max(0.5px, min(0.76px, 100cqi / 440, (var(--fig-h) - 10px) / 2 / var(--climb)));
+  }
+  #app .nf-window {
+    width: calc(var(--span) * var(--u));
+  }
+  #app .nf-window > .numfig {
+    width: calc(var(--all) * var(--u));
+    margin-inline: calc(var(--from) * -1 * var(--u)) 0;
+  }
+
+  /* ---- shapes ---- */
+  #app .play-main:has(.sf-q, .sf-explain) {
+    --table-max: min(112px, calc((var(--fig-h) - 16px) / 3));
+    --opt: 60px;
+  }
+  #app .play-main:has(.sf-row) {
+    --opt: 70px;
+  }
+  /* a carpet and its pieces share one scale: the pieces go two by two, so that they keep it */
+  #app .play-main:has(.sf-carpet) {
+    --sf-cell: min(calc((100vw - 48px) / 10), calc((100dvh - 226px - var(--first)) / 13));
+  }
+  #app .planet-screen .choices:has(.s2f-opt-piece) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .planet-screen .choices .choice:has(.s2f-opt-piece) {
+    flex-direction: row;
+    gap: 12px;
+    min-height: 56px;
+    padding: 5px;
+  }
+  #app .play-main .sf-explain {
+    --table-max: min(100px, calc((100dvh - 465px) / 3));
+    --sf-cell: min(calc((100vw - 60px) / 10), calc((100dvh - 465px) / 7));
+  }
+  #app .fig-explain {
+    gap: 10px;
+  }
+  #app .s2f-player {
+    gap: 8px;
+  }
+  #app .s2f-again {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+  /* a row: the start mark stands over the first tile, which leaves the whole width to the tiles */
+  #app .sf-stage .s2f {
+    --t: min(84px, calc((100cqi - (var(--len, 6) - 1) * 5px) / var(--len, 6)));
+  }
+  #app .s2f-start {
+    margin-inline-end: calc(100% - 28px);
+  }
+
+  /* ---- the lesson ---- */
+  #app .lesson .qcard {
+    justify-content: flex-start;
+  }
+  #app .lesson-top {
+    gap: 6px;
+    margin-bottom: 4px;
+    justify-content: center;
+  }
+  #app .lesson-top + * {
+    margin-bottom: 0;
+  }
+  #app .lesson-n {
+    font-size: 17px;
+  }
+  #app .lesson-track {
+    gap: 5px;
+  }
+  #app .lesson-track li {
+    padding: 4px 10px 6px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  #app .s2-say {
+    gap: 12px;
+  }
+  #app .s2-say .companion {
+    --size: 72px !important;
+  }
+  #app .s2-say p {
+    padding: 10px 16px 12px;
+    border-radius: 20px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  #app .lesson-options {
+    gap: 9px;
+  }
+  #app .planet-screen .lesson-options .choice:has(.big-n, .s2f-opt) {
+    justify-content: center;
+    padding: 6px 4px;
+  }
+  #app .nf-lesson {
+    width: min(100%, calc((100dvh - 425px) * 1.316));
+  }
+  #app .lesson:has(.sf-stage) {
+    --opt: 64px;
+    --table-max: min(100px, calc((100dvh - 445px) / 3));
+    --sf-cell: min(calc((100vw - 48px) / 10), calc((100dvh - 460px) / 7));
+  }
+
+  /* ---- planet home: the three stops one under the other ---- */
+  #app .home {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 12px;
+    padding: 0 16px calc(14px + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+  #app .home > * {
+    flex: none;
+  }
+  #app .home-planet .planet-img,
+  #app .home-planet .planet-drawn {
+    width: clamp(110px, calc(100dvh - 500px), 270px);
+  }
+  #app .home-level {
+    margin-top: -14px;
+    gap: 10px;
+    padding: 5px 16px 6px;
+    font-size: 19px;
+  }
+  #app .pips span {
+    width: 14px;
+    height: 14px;
+  }
+  #app .home-side {
+    height: auto;
+    gap: 22px;
+  }
+  #app .home-say {
+    align-self: center;
+    margin: 0;
+  }
+  #app .path {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 0;
+  }
+  #app .path-line {
+    display: none;
+  }
+  #app .path::before {
+    content: '';
+    position: absolute;
+    inset-block: 40px;
+    inset-inline-start: 33px;
+    border-inline-start: 5px dotted #ffe9a3;
+  }
+  #app .stop {
+    flex-direction: row;
+    translate: none;
+  }
+  #app .stop-disc {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-width: 5px;
+    box-shadow: 0 5px 0 var(--deep);
+  }
+  #app .stop-disc svg {
+    width: 38px;
+    height: 38px;
+  }
+  #app .stop-sign {
+    flex: 1;
+    align-items: flex-start;
+    gap: 0;
+    max-width: none;
+    margin: 0;
+    margin-inline-start: -20px;
+    padding: 6px 16px 9px;
+    padding-inline-start: 32px;
+    text-align: start;
+  }
+  #app .stop-title {
+    font-size: 22px;
+  }
+  #app .stop-sub {
+    font-size: 17px;
+  }
+  #app .stop-here,
+  #app .stop .planet-badge {
+    top: -13px;
+    z-index: 2;
+    inset-inline: auto 14px;
+    margin: 0;
+    padding: 5px 13px 7px;
+    font-size: 17px;
+  }
+  #app .stop-here::after {
+    display: none;
+  }
+
+  /* ---- the chapter ---- */
+  #app .ch-page {
+    --first: 0px;
+    --fig-h: calc(100dvh - 232px - clamp(78px, 11.8dvh, 98px) - var(--first));
+  }
+  #app .ch-page:not(.q-later) {
+    --first: 62px;
+  }
+  #app .ch-title {
+    font-size: 20px;
+  }
+  #app .ch-top:has(.ch-clock) .ch-title {
+    visibility: hidden; /* the clock needs the line */
+  }
+  #app .ch-clock {
+    gap: 8px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  #app .ch-clock svg {
+    width: 40px;
+    height: 40px;
+  }
+  #app .ch-strip {
+    gap: 4px;
+    padding: 2px 8px 8px;
+  }
+  #app .ch-strip button {
+    height: 48px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 20px;
+  }
+  #app .ch-strip .now {
+    outline-width: 3px;
+    outline-offset: 1px;
+  }
+  #app .ch-main {
+    padding: 2px 8px 8px;
+  }
+  #app .ch-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px 12px 16px;
+  }
+  #app .ch-q {
+    gap: 10px;
+  }
+  #app .ch-instr {
+    gap: 10px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  #app .ch-n {
+    font-size: 24px;
+  }
+  #app .q-later .ch-instr > :not(.ch-n) {
+    display: none;
+  }
+  /* the number stands beside the text; over a figure the strip above already shows it */
+  #app .q-later .ch-q:not(:has(.nf-fig, .sf-q)) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+  }
+  #app .q-later .ch-q > :not(.ch-instr) {
+    grid-column: 2;
+  }
+  #app .q-later .ch-q > .ch-instr {
+    grid-area: 1 / 1;
+  }
+  #app .q-later .ch-q:has(.nf-fig, .sf-q) .ch-instr {
+    display: none;
+  }
+  #app .ch-page .radio-text {
+    padding: 0;
+    line-height: 1.75;
+  }
+  #app .ch-page .clues li {
+    padding: 2px 0;
+  }
+  #app .ch-page .capsule {
+    padding: 2px 4px;
+  }
+  #app .ch-page .choice {
+    border-radius: 14px;
+  }
+  #app .ch-page .nf-q {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  #app .ch-page:has(.sf-q) {
+    --opt: 60px;
+    --table-max: min(108px, calc((var(--fig-h) - 54px) / 3));
+  }
+  #app .ch-page:has(.sf-carpet) {
+    --sf-cell: min(calc((100vw - 44px) / 10), calc((100dvh - 276px - var(--first)) / 13));
+  }
+  #app .ch-page .sf-explain {
+    --table-max: 80px;
+    --sf-cell: 27px;
+  }
+  #app .ch-page .s2-solution {
+    padding: 12px 14px 16px;
+  }
+  #app .ch-nav {
+    gap: 8px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  #app .ch-nav .btn {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  #app .ch-nav .btn:has(> .uicon:only-child) {
+    flex: none;
+    width: 52px;
+    padding: 0;
+  }
+  #app .ch-nav .btn-primary,
+  #app .ch-nav .btn-ghost:not(.ch-mark, :has(> .uicon:only-child)) {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  #app .ch-nav .ch-mark {
+    max-width: 164px;
+    gap: 5px;
+    font-size: 17px;
+    text-align: start;
+    text-wrap: balance;
+  }
+  #app .ch-nav .ch-mark .uicon {
+    flex: none;
+  }
+  /* four buttons: the flag speaks for itself (its words stay for a screen reader) */
+  #app .ch-nav:has(.btn:nth-child(4)) .ch-mark {
+    flex: none;
+    width: 52px;
+    padding: 0;
+    overflow: hidden;
+  }
+  #app .ch-nav:has(.btn:nth-child(4)) .ch-mark span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #app .ch-card {
+    gap: 14px;
+    padding: 20px 18px 22px;
+  }
+  #app .ch-card .title {
+    font-size: 27px;
+  }
+  #app .ch-rules {
+    gap: 10px;
+  }
+  #app .ch-rules li {
+    gap: 12px;
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  #app .ch-rules .uicon {
+    width: 28px;
+    height: 28px;
+  }
+  #app .ch-switch {
+    min-height: 64px;
+    gap: 12px;
+    padding: 8px 14px 10px;
+  }
+  #app .ch-switch-text {
+    font-size: 18px;
+  }
+  #app .ch-switch-text strong {
+    font-size: 21px;
+  }
+  #app .ch-best,
+  #app .ch-facts > span {
+    font-size: 20px;
+  }
+  #app .ch-msg {
+    font-size: 23px;
+  }
+  #app .ch-open,
+  #app .ch-review {
+    font-size: 18px;
+    text-align: center;
+  }
+  #app .ch-list {
+    gap: 7px;
+  }
+  #app .ch-list button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 68px;
+    padding: 6px 0;
+    font-size: 21px;
+  }
+  #app .planet-screen .row-btns {
+    gap: 10px;
+  }
+  #app .ch-dialog {
+    gap: 8px;
+    padding: 16px 18px 22px;
+  }
+  #app .ch-dialog .companion {
+    --size: 96px !important;
+  }
+  #app .ch-dialog h2 {
+    font-size: 25px;
+  }
+  #app .ch-dialog p {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  /* ---- both maps: two columns of signs, and the ways out in the last row; the page scrolls when it must ---- */
+  #app .topbar {
+    gap: 8px;
+    padding: 10px 14px 6px;
+  }
+  #app .topbar .me {
+    min-height: 56px;
+    padding-inline: 4px 14px;
+    gap: 9px;
+    max-width: calc(100% - 64px);
+  }
+  #app .topbar .me .companion {
+    --size: 48px !important;
+  }
+  #app .me-name {
+    max-width: none;
+    font-size: 23px;
+  }
+  #app .topbar-chips {
+    gap: 7px;
+  }
+  #app .topbar .chip {
+    min-height: 48px;
+    padding: 6px 12px;
+    gap: 6px;
+    font-size: 19px;
+  }
+  #app .topbar .chip svg {
+    width: 24px;
+    height: 24px;
+  }
+  #app .topbar .chip-count {
+    font-size: 18px;
+  }
+  #app .parent-btn {
+    inset: 12px auto auto 14px;
+    width: 52px;
+    height: 52px;
+  }
+  #app .sea,
+  #app .space-main {
+    container-type: normal;
+    overflow: hidden auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-evenly;
+    gap: 8px 12px;
+    padding: 4px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  #app .islands,
+  #app .planets {
+    display: contents;
+  }
+  #app .island,
+  #app .planet {
+    grid-area: auto;
+    translate: none !important;
+    align-self: end;
+    justify-self: stretch;
+  }
+  #app .island-land {
+    width: clamp(84px, calc((100dvh - 350px) * 0.3), 150px);
+    flex: none;
+  }
+  #app .island-icon {
+    width: 52px;
+    height: 52px;
+  }
+  #app .island-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+  #app .island-sign,
+  #app .planet-sign {
+    width: 100%;
+    margin-top: -16px;
+    padding: 5px 6px 9px;
+    border-radius: 18px;
+    z-index: 1;
+  }
+  #app .island-title,
+  #app .planet-title {
+    gap: 5px;
+    font-size: 20px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  #app .planet-title .uicon {
+    width: 20px;
+    height: 20px;
+  }
+  #app .island-meta {
+    gap: 7px;
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  #app .island-badge,
+  #app .planet-badge {
+    top: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    padding: 7px 11px 8px;
+    font-size: 17px;
+  }
+  #app .isl-mock {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+  #app .isl-mock .island-land {
+    width: 96px;
+    margin-inline-end: -14px;
+    z-index: 2;
+  }
+  #app .isl-mock .island-sign {
+    flex: 1;
+    width: auto;
+    margin: 0;
+  }
+  #app .games-corner,
+  #app .travel {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    justify-self: stretch;
+    align-self: center;
+  }
+  #app .games-corner-art,
+  #app .travel-art {
+    flex: none;
+    width: 62px;
+    height: 62px;
+    border-width: 4px;
+    z-index: 1;
+    margin-inline-end: -14px;
+  }
+  #app .games-corner-art svg,
+  #app .travel-art svg {
+    width: 38px;
+    height: 38px;
+  }
+  #app .games-corner-sign,
+  #app .travel-sign {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 16px 12px 6px;
+    font-size: 19px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #app .travel-sea {
+    flex-direction: column;
+    align-self: end;
+  }
+  #app .travel-sea .travel-art {
+    width: calc(var(--ball, 74px) + 4px);
+    height: calc(var(--ball, 74px) + 4px);
+    margin: 0;
+  }
+  #app .space-main,
+  #app .planets {
+    --ball: clamp(74px, calc((100dvh - 400px) / 3), 150px);
+  }
+  #app .travel-sea .travel-art svg {
+    width: 64%;
+    height: 64%;
+  }
+  #app .travel-sea .travel-sign {
+    width: 100%;
+    margin-top: -12px;
+    padding: 16px 6px 12px;
+    font-size: 20px;
+  }
+
+  /* ---- a new traveller, results, album ---- */
+  #app .create-card {
+    padding: 28px 18px;
+  }
+  #app .comp-grid {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  #app .comp-card {
+    min-height: 0;
+    padding: 10px 6px 12px;
+    gap: 4px;
+  }
+  #app .comp-card .companion {
+    --size: 104px !important;
+  }
+  #app .results {
+    padding-top: 74px;
+  }
+  #app .results-card {
+    padding: 16px 16px 22px;
+  }
+  #app .results-card .companion {
+    --size: 124px !important;
+    margin-top: -72px;
+  }
+  #app .results .row-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-self: stretch;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  #app .results .row-btns .btn {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 21px;
+  }
+  #app .album-top {
+    gap: 12px;
+    padding: 12px 14px 4px;
+  }
+  #app .album-title {
+    font-size: 25px;
+    white-space: nowrap;
+  }
+  #app .album-count {
+    padding-inline: 13px;
+    font-size: 20px;
+  }
+  #app .results-score,
+  #app .results-review {
+    font-size: 20px;
+  }
+}
+/* a phone on its side: question and answers side by side, one page still */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app .sea {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-content: safe center;
+  }
+  #app .isl-mock {
+    grid-column: auto;
+    flex-direction: column;
+  }
+  #app .island-land,
+  #app .isl-mock .island-land {
+    width: 112px;
+    margin: 0;
+    z-index: auto;
+  }
+  #app .isl-mock .island-sign {
+    flex: none;
+    width: 100%;
+    margin-top: -16px;
+  }
+  #app .sea :is(.games-corner, .travel) {
+    flex-direction: column;
+    align-self: end;
+  }
+  #app .sea :is(.games-corner-art, .travel-art) {
+    width: 84px;
+    height: 84px;
+    margin: 0;
+  }
+  #app .sea :is(.games-corner-sign, .travel-sign) {
+    width: 100%;
+    margin-top: -14px;
+    padding: 18px 6px 12px;
+  }
+  #app .space-main,
+  #app .planets {
+    --ball: max(84px, calc((100dvh - 216px) / 2));
+  }
+  #app .space-main {
+    grid-template-columns: repeat(3, minmax(0, 220px));
+    justify-content: space-evenly;
+    align-content: safe center;
+  }
+  #app .topbar .me {
+    max-width: 300px;
+  }
+  #app .topbar {
+    padding-inline-end: 78px;
+  }
+  #app .topbar .chip {
+    padding-inline: 10px;
+    font-size: 17px;
+  }
+  #app .create {
+    padding-top: 96px;
+  }
+
+  #app .play-main {
+    --fig-h: 258px;
+    display: grid;
+    grid-template: 1fr calc(66px + env(safe-area-inset-bottom)) / minmax(0, 4fr) minmax(0, 3fr);
+    gap: 0 12px;
+  }
+  #app .play-q,
+  #app .play-scroll {
+    align-self: start;
+    margin-block: 0;
+    padding-bottom: 10px;
+  }
+  #app .play-q {
+    grid-area: 1 / 1;
+  }
+  #app .play-scroll {
+    grid-area: 1 / 2;
+  }
+  #app .play-foot {
+    grid-area: 1 / 1 / -1 / -1; /* the whole page, so that it can stick anywhere on it */
+    align-self: end;
+    padding-block: 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  #app .planet-screen .play-main .choices:has(.big-n, .s2f-opt) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .play-main:has(.sf-stage, .sf-q) {
+    --opt: 44px;
+  }
+  #app .play-main .s2-cheer {
+    min-height: 44px;
+    padding-block: 0;
+  }
+  #app .play-main .s2-cheer .companion {
+    --size: 44px !important;
+  }
+  #app .planet-screen :is(.phase-hint, .phase-correct) .choices-list {
+    gap: 4px;
+  }
+  #app .planet-screen :is(.phase-hint, .phase-correct) .choices-list .choice {
+    min-height: 48px;
+  }
+  #app .phase-correct .play-scroll {
+    gap: 6px;
+  }
+  #app .play-main:has(.fig-explain) .play-scroll {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  #app .fig-explain {
+    grid-template: 'rule view' auto 'work view' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  #app .fig-rule {
+    grid-area: rule;
+  }
+  #app .fig-view {
+    grid-area: view;
+  }
+  #app .fig-work {
+    grid-area: work;
+  }
+  #app .play-main .nf-explain,
+  #app .play-main .sf-explain {
+    --fig-h: 246px;
+    --table-max: 72px;
+    --sf-cell: 30px;
+  }
+  #app .play-main:has(.sf-carpet) {
+    --sf-cell: min(32px, calc((55vw - 56px) / 10));
+  }
+  #app .lesson:has(.sf-stage) {
+    --table-max: 72px;
+  }
+  #app .nf-lesson {
+    width: min(100%, 300px);
+  }
+  #app .home {
+    display: grid;
+    grid-template: 1fr / minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  #app .home-planet .planet-img,
+  #app .home-planet .planet-drawn {
+    width: min(200px, 48dvh);
+  }
+  #app .home-side {
+    gap: 16px;
+  }
+  #app .home-say .companion {
+    --size: 56px !important;
+  }
+  #app .path {
+    gap: 10px;
+  }
+  #app .ch-page {
+    --fig-h: 258px;
+    display: grid;
+    grid-template: auto / minmax(0, 4fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 14px 18px;
+  }
+  /* the ten numbers share the line of the clock */
+  #app .ch-strip {
+    margin: -54px 68px 0 190px;
+    padding-top: 0;
+  }
+  #app .chapter:has(.ch-strip) .ch-title {
+    visibility: hidden;
+  }
+  #app .ch-page .radio-text,
+  #app .ch-page .choice {
+    margin-top: 0;
+  }
+  #app .ch-page:has(.sf-carpet) {
+    --sf-cell: min(26px, calc((55vw - 70px) / 10));
+  }
+  #app .ch-page:has(.sf-q) {
+    --table-max: 72px;
+  }
+  #app .ch-page.with-solution {
+    grid-template: 'q a' auto 's s' auto / minmax(0, 4fr) minmax(0, 3fr);
+  }
+  #app .ch-page .choices:has(.big-n, .s2f-opt) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 379px) {
+  #app .ch-nav {
+    gap: 6px;
+  }
+  #app .ch-nav .btn {
+    padding-inline: 9px;
+  }
+  #app .ch-nav .btn:not(.ch-mark, :has(> .uicon:only-child)) {
+    flex-shrink: 0;
+  }
+  #app .planet-title .uicon {
+    width: 17px;
+    height: 17px;
+  }
+  #app .again-btn .uicon {
+    display: none;
+  }
+}

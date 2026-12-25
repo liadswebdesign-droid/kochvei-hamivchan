@@ -35,6 +35,13 @@ export function phoneWindows(figure) {
   return null;
 }
 
+// How tall a chain that climbs and drops is drawn (NumberFigure: 44 units a step).
+function climb({ dirs }) {
+  let at = 0;
+  const up = [0, ...(dirs || []).map((d) => (at -= d))];
+  return (Math.max(...up) - Math.min(...up)) * 44 + 96;
+}
+
 const PHONE = '(max-width: 699px)';
 function usePhone() {
   const [phone, setPhone] = useState(() => typeof matchMedia === 'function' && matchMedia(PHONE).matches);
@@ -53,7 +60,7 @@ function Figure({ figure, reveal = null }) {
   return (
     <div class="nf-fig nf-cut" dir="ltr" role="img" aria-label={figureLabel(figure, reveal)}>
       {windows.map((group, i) => (
-        <div class="nf-group" aria-hidden="true" key={i}>
+        <div class="nf-group" aria-hidden="true" style={{ '--n': figure.instances.length, '--n2': Math.ceil(figure.instances.length / 2), '--climb': climb(figure) }} key={i}>
           {group.map((w, k) => (
             <span class="nf-window" style={{ '--from': w.from, '--span': w.to - w.from, '--all': w.width }} key={k}>
               <NumberFigure item={{ figure: w.figure }} reveal={reveal} />

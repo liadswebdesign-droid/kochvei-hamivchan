@@ -15,6 +15,7 @@ import { Companion, Btn, Rich, StemText, LoadFailed } from '../components/Bits.j
 import { Choices } from '../components/Choices.jsx';
 import { StarIcon, UiIcon } from '../components/Icons.jsx';
 import { newRun, runStep, recordAnswer } from './engine.js';
+import { isPhone } from './parts.jsx';
 
 const LAYOUT = { grid2: 'grid', list: 'list', row4: 'row' };
 const DOUBLE_TAP_MS = 450;
@@ -113,7 +114,19 @@ export function Run({ profile, skill, content, module, onQuit, onFinish }) {
   }, [shownAs]);
   useEffect(() => { // hints open under the options: bring them into view
     const el = s && s.phase === 'hint' && !prepOpen && scroll.current && scroll.current.querySelector('.bubble');
-    if (el) el.scrollIntoView({ block: 'nearest' });
+    if (el && !isPhone()) el.scrollIntoView({ block: 'nearest' });
+  }, [shownAs, s && s.hint]);
+  // A phone scrolls question and answers as one page (phone.css). What just opened comes into view, and the answers
+  // stay in view with it: a hint that is too long for both is cut at its end, not at its start.
+  useEffect(() => {
+    if (!s || !scroll.current || !isPhone()) return;
+    const show = (sel) => {
+      const el = scroll.current.querySelector(sel);
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    };
+    if (s.phase === 'answer' && !prepOpen) card.current.parentElement.scrollTop = 0;
+    else show(prepOpen ? '.prep' : s.phase === 'explain' || why ? '.s2-solution' : s.phase === 'correct' ? '.s2-cheer' : '.bubble');
+    if (s.phase === 'hint' && !prepOpen) show(s.hint > 1 ? '.hint-text:last-child' : '.choices');
   }, [shownAs, s && s.hint]);
 
   if (failed) return <LoadFailed onBack={onQuit} label={t('s2.play.quit')} />;
@@ -158,7 +171,7 @@ export function Run({ profile, skill, content, module, onQuit, onFinish }) {
         <span class="ptop-count">{t('practice.progress', { n: s.idx + 1, total: s.items.length })}</span>
       </header>
 
-      <main class={`play-main phase-${phase} ${prepOpen ? 'is-prep' : ''}`}>
+      <main class={`play-main phase-${phase} ${prepOpen ? 'is-prep' : ''} ${s.idx ? 'q-later' : ''}`}>
         <section class="play-q" ref={card}>
           <div class={`qcard ${attempt === 2 && phase !== 'correct' ? (phase === 'hint' ? 'shake-0' : 'shake-1') : ''}`} key={s.idx}>
             {item.review && <span class="review-tag">{t('practice.review')}</span>}
