@@ -89,7 +89,7 @@ function ResultsPage({ summary, items, module, onAgain, onHome, onAlbum }) {
   const [stickers, setStickers] = useState(false);
   const { results, right, best, record, starsEarned, reviewAdded, levelUp, level } = summary;
   useEffect(() => {
-    sfx.star();
+    (record || levelUp || right >= items.length * 0.6 ? sfx.fanfare : sfx.star)();
     if (!summary.stickers.length) return;
     const id = setTimeout(() => setStickers(true), 1400);
     return () => clearTimeout(id);
@@ -169,7 +169,12 @@ export function Chapter({ profile, skill, content, module, askQuit, onHome, onAg
     time.current.from = now;
     live.current = next;
     if (next.stage === 'results') setSummary(finishChapter(profile, skill, next, time.current.ms)); // once: 'results' has no way back
-    if (next.stage === 'stop') setQuitting(false);
+    if (next.stage === 'stop' && prev.stage !== 'stop') {
+      setQuitting(false);
+      sfx.timeUp();
+    }
+    if (action.type === 'start') sfx.launch();
+    if (next.stage === 'remind' && prev.stage !== 'remind') sfx.hint();
     setS(next);
   }
   // Answers are stored only on the results page, so leaving never drops them silently: when the time is up it leads to the

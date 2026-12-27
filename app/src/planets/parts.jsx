@@ -53,8 +53,12 @@ export function Lesson({ companion, examples, onDone }) {
   const next = () => {
     if (performance.now() - moved.current < 350) return; // the second tap of a double tap would skip an idea
     moved.current = performance.now();
+    if (!beat && at.ex + 1 >= examples.length) {
+      sfx.fanfare();
+      return onDone();
+    }
+    sfx.next();
     if (beat) return setAt({ ...at, beat: at.beat + 1 });
-    if (at.ex + 1 >= examples.length) return onDone();
     setPicked(null);
     setCrossed([]);
     setAt({ ex: at.ex + 1, beat: 0 });

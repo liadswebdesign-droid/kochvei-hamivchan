@@ -7,6 +7,7 @@ import { planetAvailable, reviewCount } from '../lib/session.js';
 import { StarRow } from '../components/Bits.jsx';
 import { UiIcon } from '../components/Icons.jsx';
 import { MapTopBar, TravelButton, daysText, daysUntil } from '../components/MapTopBar.jsx';
+import { sfx } from '../lib/sound.js';
 import '../space.css';
 
 // The countdown chip: days to the date the parent set, otherwise the planned months. null (no chip) once the day, or
@@ -97,7 +98,7 @@ export function SpaceMap({ profile, content, onPlanet, onSwitch, onParent, onAlb
             const available = planetAvailable(p.id, content);
             const rc = reviewCount(profile.id, p.id, content);
             return (
-              <button type="button" class={`planet pl-${p.id}`} style={{ '--c': p.color, '--deep': p.deep, '--i': i }} onClick={() => onPlanet(p.id)} key={p.id}>
+              <button type="button" class={`planet pl-${p.id}`} style={{ '--c': p.color, '--deep': p.deep, '--i': i }} onClick={() => (sfx.land(), onPlanet(p.id))} key={p.id}>
                 <span class="planet-ball" aria-hidden="true"><PlanetArt planet={p} /></span>
                 <span class="planet-sign">
                   <span class="planet-title">

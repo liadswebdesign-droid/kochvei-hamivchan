@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { loadCore, t } from './lib/content.js';
 import { planets } from './config.js';
 import { getProfiles, getActiveId, setActiveId, getWorld, saveSettings } from './lib/storage.js';
+import { sfx } from './lib/sound.js';
 import { setSafeToReload } from './lib/swUpdate.js';
 import { ProfileCreate, ProfileSwitcher } from './screens/Profiles.jsx';
 import { MapScreen } from './screens/MapScreen.jsx';
@@ -52,6 +53,7 @@ export function App() {
   };
 
   const travel = (world) => {
+    sfx.launch();
     saveSettings(profile.id, { world });
     setScreen(home());
   };

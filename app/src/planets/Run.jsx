@@ -20,6 +20,13 @@ import { isPhone } from './parts.jsx';
 const LAYOUT = { grid2: 'grid', list: 'list', row4: 'row' };
 const DOUBLE_TAP_MS = 450;
 
+// Right answers in a row, on the first try, at the end of the list.
+const streakOf = (results) => {
+  let n = 0;
+  while (n < results.length && results[results.length - 1 - n].firstTry) n++;
+  return n;
+};
+
 // [general, specific]
 export function hintsOf(module, item) {
   if (module.hints) return module.hints(item);
@@ -145,7 +152,11 @@ export function Run({ profile, skill, content, module, onQuit, onFinish }) {
     live.current = next;
     setS(next);
     if (next.phase !== prev.phase || next.idx !== prev.idx) at.current.phase = now;
-    if (action.type === 'check') (next.phase === 'correct' ? sfx.correct : sfx.tryAgain)();
+    if (action.type === 'check') {
+      if (next.phase === 'correct') sfx.correct(next.attempt === 1 ? streakOf(prev.results) : 0);
+      else sfx.tryAgain();
+    }
+    if (action.type === 'moreHint') sfx.hint();
     if (next.results.length > prev.results.length) recordAnswer(pid, item, next.results[next.results.length - 1], st.sessions, Math.round(now - at.current.question));
     if (next.done) onFinish(finishPlanetSession(profile, { skill, results: next.results }));
     else if (next.idx !== prev.idx) enter(next);
@@ -178,7 +189,7 @@ export function Run({ profile, skill, content, module, onQuit, onFinish }) {
             {instr && <p class="instr"><Rich text={instr} /></p>}
             <module.Question item={item} selected={choice} phase={phase} attempt={attempt} picked={picked} prep={prep} />
             {askPrep && (
-              <button type="button" class="prep-btn" onClick={() => setPrepOpen(true)}>
+              <button type="button" class="prep-btn" onClick={() => (sfx.hint(), setPrepOpen(true))}>
                 <UiIcon id="bulb" size={28} />
                 <span>{module.prepLabel()}</span>
               </button>
@@ -214,7 +225,7 @@ export function Run({ profile, skill, content, module, onQuit, onFinish }) {
             <div class="play-foot">
               {over ? (
                 <>
-                  {phase === 'correct' && !why && <Btn kind="ghost" onClick={() => setWhy(true)}>{t('s2.play.why')}</Btn>}
+                  {phase === 'correct' && !why && <Btn kind="ghost" onClick={() => (sfx.hint(), setWhy(true))}>{t('s2.play.why')}</Btn>}
                   <Btn kind="primary" onClick={() => act({ type: 'next' })}>{t('common.continue')}</Btn>
                 </>
               ) : (
