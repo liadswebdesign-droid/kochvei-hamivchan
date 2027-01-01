@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createProfile, getLog, getProgress, getReview } from '../lib/storage.js';
+import { createProfile, getLog, getProgress, getReview, logAttempt } from '../lib/storage.js';
+import { getRewards, payPastChapters } from '../lib/rewards.js';
 import { loadCore } from '../lib/content.js';
 import { buildChapter, pairItem, reviewCount, s2ProblemItem, sentenceItem } from '../lib/session.js';
 import { GENERATORS, itemFromId, STAGE2_MAKERS } from '../gen/index.js';
@@ -237,6 +238,36 @@ describe('chapter', () => {
     const low = finishChapter(profile, 's2-sentences', go(start(), { type: 'finish' }, { type: 'toResults' }));
     expect(low).toMatchObject({ right: 0, best: 8, record: false });
     expect(finishChapter(profile, 's2-sentences', go(answerAll(start()), { type: 'finish' }))).toMatchObject({ right: 10, best: 10, record: true });
+  });
+  describe('stickers', () => {
+    const at = (h) => new Date(2026, 11, 30, h);
+    const finish = (misses, when) => finishChapter(profile, 's2-sentences', go(answerAll(start(), misses), { type: 'finish' }, { type: 'toResults' }), {}, when);
+    const reasons = (sum) => sum.stickers.map((x) => x.reason);
+    it('two passed chapters on one day give two stickers, also without 10 of 10', () => {
+      expect(reasons(finish([4], at(17)))).toEqual(['mock']);
+      expect(reasons(finish([4, 5], at(18)))).toEqual(['mock']);
+      expect(Object.keys(getRewards(profile).stickers)).toEqual(['1', '2']);
+    });
+    it('6 of 10 passes, 5 of 10 does not; 10 of 10 also earns the sticker of the day', () => {
+      expect(reasons(finish([0, 1, 2, 3, 4], at(9)))).toEqual([]);
+      expect(reasons(finish([0, 1, 2, 3], at(10)))).toEqual(['mock']);
+      expect(reasons(finish([], at(11)))).toEqual(['mock', 'three-stars']);
+    });
+    it('chapters passed before this rule are paid once, each girl her own', () => {
+      const other = { id: profile.id + '-sister' };
+      const old = (pid, t, right) => { for (let i = 0; i < 10; i++) logAttempt(pid, { t: t + i, skill: 's2-words', id: 'q' + i, correct: i < right, chapter: true }); };
+      old(profile.id, 1e12, 9);
+      old(profile.id, 1e12 + 9e5, 8); // the same planet again, later
+      old(profile.id, 2e12, 3); // not passed
+      old(other.id, 1e12, 10);
+      expect(payPastChapters(profile).map((x) => x.n)).toEqual([1, 2]);
+      expect(payPastChapters(profile)).toEqual([]);
+      expect(getRewards(profile).unseen).toEqual([1, 2]);
+      expect(payPastChapters(other).length).toBe(1);
+      expect(reasons(finish([4], at(12)))).toEqual(['mock']); // and a new one is not paid twice
+      expect(payPastChapters(profile)).toEqual([]);
+      expect(Object.keys(getRewards(profile).stickers)).toEqual(['1', '2', '3']);
+    });
   });
   it('remembers the first visit without touching the rest', () => {
     expect(hasDiscovered(profile.id, 's2-words')).toBe(false);

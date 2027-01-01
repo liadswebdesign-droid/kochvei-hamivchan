@@ -2,7 +2,7 @@
 // state changes, and what each one stores (attempt log, review queue, stars, own best).
 import { getProgress, saveProgress, skillState, logAttempt } from '../lib/storage.js';
 import { recordForReview } from '../lib/session.js';
-import { finishPlanetSession } from '../lib/rewards.js';
+import { awardSticker, chapterPassed, finishPlanetSession, payPastChapters } from '../lib/rewards.js';
 
 // ---- practice run ---------------------------------------------------------------------------------------------------
 // phase: 'answer' (first try) → 'hint' (second try) → 'correct' | 'explain' (the solution is shown). A tap that does not
@@ -89,10 +89,11 @@ export const chapterResults = (s) =>
   });
 
 // Stores a finished chapter: a log line and the review queue per question, a star per right answer, her own best of this
-// planet, and the bookkeeping of a finished session. `ms` = time per question. Returns the numbers of the results page.
+// planet, the bookkeeping of a finished session, and a sticker when she passed. `ms` = time per question. Returns the numbers of the results page.
 export function finishChapter(profile, skill, s, ms = {}, now = new Date()) {
   const pid = profile.id;
   const results = chapterResults(s);
+  payPastChapters(profile, now);
   const p = getProgress(pid);
   const st = skillState(p, skill);
   results.forEach((r, i) => {
@@ -104,7 +105,10 @@ export function finishChapter(profile, skill, s, ms = {}, now = new Date()) {
   p.stars += right;
   p.skills[skill] = { ...st, chapterBest: Math.max(prevBest ?? 0, right) };
   saveProgress(pid, p);
-  return { ...finishPlanetSession(profile, { skill, results }, now), results, right, best: Math.max(prevBest ?? 0, right), record: prevBest != null && right > prevBest };
+  const passed = chapterPassed(right, results.length);
+  const forPassing = passed ? [awardSticker(profile, 'mock', now)] : [];
+  const session = finishPlanetSession(profile, { skill, results }, now);
+  return { ...session, stickers: [...forPassing, ...session.stickers], passed, results, right, best: Math.max(prevBest ?? 0, right), record: prevBest != null && right > prevBest };
 }
 
 // ---- first visit ------------------------------------------------------------------------------------------------------

@@ -31,6 +31,7 @@ export const companionId = (id) => COMPANION_ALIASES[id] || id;
 export const STICKER_COUNT = 36; // public/art/stickers/sticker-01..36.webp (25–36: space, added for Stage B)
 export const STREAK_MILESTONES = [2, 4, 6, 8, 10];
 export const STICKER_EVERY_SESSIONS = 5;
+export const CHAPTER_PASS = 0.6; // share of right answers that makes a space chapter a success: fanfare and a sticker
 // skill = the practice skill a game trains (the attempt log tags every game attempt with `game` and this skill).
 export const games = [
   { id: 'race', skill: 'exercises', seconds: 75, color: '#7fd18b', deep: '#3f9a52' },

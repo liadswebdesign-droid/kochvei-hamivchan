@@ -87,9 +87,9 @@ function StartCard({ profile, skill, count, onStart }) {
 function ResultsPage({ summary, items, module, onAgain, onHome, onAlbum }) {
   const [open, setOpen] = useState(null);
   const [stickers, setStickers] = useState(false);
-  const { results, right, best, record, starsEarned, reviewAdded, levelUp, level } = summary;
+  const { results, right, best, record, starsEarned, reviewAdded, levelUp, level, passed } = summary;
   useEffect(() => {
-    (record || levelUp || right >= items.length * 0.6 ? sfx.fanfare : sfx.star)();
+    (record || levelUp || passed ? sfx.fanfare : sfx.star)();
     if (!summary.stickers.length) return;
     const id = setTimeout(() => setStickers(true), 1400);
     return () => clearTimeout(id);
@@ -124,7 +124,7 @@ function ResultsPage({ summary, items, module, onAgain, onHome, onAlbum }) {
     <main class="ch-main ch-center">
       <div class="ch-card ch-results">
         <h1 class="title">{t('s2.chapter.score', { n: right, total: items.length })}</h1>
-        <p class="ch-msg">{t(right === items.length ? 'results.perfect' : right >= items.length * 0.6 ? 'results.good' : 'results.keepGoing')}</p>
+        <p class="ch-msg">{t(right === items.length ? 'results.perfect' : passed ? 'results.good' : 'results.keepGoing')}</p>
         <div class="ch-facts">
           {starsEarned > 0 && <span><StarIcon size={30} /> <bdi dir="ltr">+{starsEarned}</bdi></span>}
           {best > 0 && <span><UiIcon id="trophy" size={28} /> {record ? t('s2.chapter.record') : t('s2.chapter.best', { n: best })}</span>}

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { loadCore, t } from './lib/content.js';
 import { planets } from './config.js';
 import { getProfiles, getActiveId, setActiveId, getWorld, saveSettings } from './lib/storage.js';
+import { payPastChapters } from './lib/rewards.js';
 import { sfx } from './lib/sound.js';
 import { setSafeToReload } from './lib/swUpdate.js';
 import { ProfileCreate, ProfileSwitcher } from './screens/Profiles.jsx';
@@ -36,6 +37,7 @@ export function App() {
   }, []);
 
   const profile = profiles.find((p) => p.id === activeId);
+  useMemo(() => profile && payPastChapters(profile), [profile?.id]); // before the map draws the album's badge
   // A new build (service-worker update) is reloaded only from a map or the load-error screen, never mid-question.
   const safeToReload = !!error || (!!content && !!profile && (screen.name === 'map' || screen.name === 'space'));
   useEffect(() => setSafeToReload(safeToReload), [safeToReload]);

@@ -11,12 +11,13 @@
 //
 // Rules (paced so the first 24 stickers lasted until the test on 30.11; 25–36 came with Stage B, and an album that was
 // full before simply has 12 empty places again): the FIRST practice session of each calendar day that
-// ends with 3 stars, every 5th finished session, a daily streak of 2/4/6/8/10 days, and every finished mock exam.
+// ends with 3 stars, every 5th finished session, a daily streak of 2/4/6/8/10 days, every finished mock exam, and every
+// test-like chapter of the space world with at least CHAPTER_PASS right answers (reason 'mock' too).
 // Once the album is full each reward becomes a gold star (r.gold), so a reward never silently disappears.
 // The mock exam (T6) calls
 // onMockComplete(profile) — or awardSticker(profile, 'mock') directly — and shows <StickerReward> with the result.
-import { STICKER_COUNT, STREAK_MILESTONES, STICKER_EVERY_SESSIONS } from '../config.js';
-import { getRewardsRaw, saveRewardsRaw, withDefaults, getProgress, saveProgress, skillState, countFinishedSession } from './storage.js';
+import { STICKER_COUNT, STREAK_MILESTONES, STICKER_EVERY_SESSIONS, CHAPTER_PASS } from '../config.js';
+import { getRewardsRaw, saveRewardsRaw, withDefaults, getProgress, saveProgress, skillState, countFinishedSession, getLog } from './storage.js';
 import { sessionStars } from './session.js';
 
 export const REASONS = ['three-stars', 'five-sessions', 'streak', 'mock'];
@@ -130,6 +131,36 @@ export function finishPlanetSession(profile, { skill, results }, now = new Date(
 // For T6: the mock exam finished. Gives the 'mock' sticker and counts the day for the streak.
 export const onMockComplete = (profile, now = new Date()) =>
   update(profile, (r) => [give(r, 'mock', now), ...activityRewards(r, now)].filter(Boolean));
+
+// ---- test-like chapters of the space world ----
+export const chapterPassed = (right, total) => total > 0 && right / total >= CHAPTER_PASS;
+
+// The finished chapters in an attempt log: a chapter's questions are logged together, at the moment it ends.
+export function chaptersInLog(log) {
+  const out = [];
+  let prev = null;
+  for (const e of log) {
+    const cur = out[out.length - 1];
+    if (e.chapter) {
+      if (cur && prev?.chapter && prev.skill === e.skill && Math.abs(e.t - prev.t) < 3000) {
+        cur.total += 1;
+        cur.right += e.correct ? 1 : 0;
+      } else out.push({ skill: e.skill, t: e.t, total: 1, right: e.correct ? 1 : 0 });
+    }
+    prev = e;
+  }
+  return out;
+}
+
+// Until 2027-01-01 a passed chapter gave no sticker of its own. Pays those of this profile, once (r.chaptersPaid); they
+// wait in the album as unseen. Must run before a new chapter is logged, or that one would be paid twice.
+export function payPastChapters(profile, now = new Date()) {
+  if (getRewards(profile).chaptersPaid) return [];
+  return update(profile, (r) => {
+    r.chaptersPaid = true;
+    return chaptersInLog(getLog(pidOf(profile))).filter((c) => chapterPassed(c.right, c.total)).map(() => give(r, 'mock', now));
+  });
+}
 
 // A mini-game round ended with `score`. Returns { best, prevBest, record, stickers }.
 export function onGameComplete(profile, gameId, score, now = new Date()) {
