@@ -1,6 +1,6 @@
 // Sticker album (T5): STICKER_COUNT slots, 6 per row. Locked slots show the sticker's silhouette; stickers earned since the last visit
 // peel off and stick into their slot one after another.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../lib/content.js';
 import { STICKER_COUNT } from '../config.js';
 import { getRewards, markStickersSeen, streakDays } from '../lib/rewards.js';
@@ -19,12 +19,14 @@ export function Album({ profile, onBack }) {
   const count = Object.keys(r.stickers).length;
   const streak = streakDays(profile);
   const [wiggle, setWiggle] = useState(null);
+  const firstNew = useRef(null);
 
   useEffect(() => {
     if (!fresh.length) return;
     const rm = reducedMotion();
     const timers = fresh.map((n, i) => setTimeout(() => sfx.sticker(), rm ? 0 : 500 + i * STEP));
     markStickersSeen(profile, fresh);
+    firstNew.current?.scrollIntoView({ block: 'center' }); // the page scrolls: a new sticker must not land out of sight
     return () => timers.forEach(clearTimeout);
   }, []);
 
@@ -50,7 +52,7 @@ export function Album({ profile, onBack }) {
             const got = !!r.stickers[n];
             const k = fresh.indexOf(n);
             return (
-              <div class={`album-slot ${got ? 'got' : 'locked'}`} role="listitem" key={n} aria-label={got ? undefined : t('album.locked')}>
+              <div class={`album-slot ${got ? 'got' : 'locked'}`} ref={k === 0 ? firstNew : undefined} role="listitem" key={n} aria-label={got ? undefined : t('album.locked')}>
                 {got ? (
                   <button
                     type="button"

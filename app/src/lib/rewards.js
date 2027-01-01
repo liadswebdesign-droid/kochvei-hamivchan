@@ -9,8 +9,8 @@
 //     games: { <gameId>: { best, plays } },
 //     starsSeen: null | number }            star total the map last showed (drives the "stars fly in" moment)
 //
-// Rules (paced so the first 24 stickers lasted until the test on 30.11; 25–36 came with Stage B, and an album that was
-// full before simply has 12 empty places again): the FIRST practice session of each calendar day that
+// Rules (paced so the first 24 stickers lasted until the test on 30.11; 25–36 came with Stage B, 37–60 in 2027-01, and an album that was
+// full before simply has empty places again): the FIRST practice session of each calendar day that
 // ends with 3 stars, every 5th finished session, a daily streak of 2/4/6/8/10 days, every finished mock exam, and every
 // test-like chapter of the space world with at least CHAPTER_PASS right answers (reason 'mock' too).
 // Once the album is full each reward becomes a gold star (r.gold), so a reward never silently disappears.

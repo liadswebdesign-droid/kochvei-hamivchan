@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   applyStreak, currentStreak, prevDay, localDay, nextSticker, emptyRewards, practiceRewards,
@@ -126,23 +128,28 @@ describe('an album filled when it had 24 places', () => {
     stickers: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [i + 1, { reason: i % 2 ? 'mock' : 'three-stars', t: T + i }])),
     unseen: [24], gold: 3, lastThreeStarDay: '2026-11-29', sessions: 41, streak: { last: '2026-11-29', days: 10, hit: [2, 4, 6, 8, 10] }, starsSeen: 300,
   });
-  it('keeps every sticker and gold star, gets nothing by itself, and has 12 empty places', () => {
+  it('keeps every sticker and gold star, gets nothing by itself, and has empty places again', () => {
     const p = freshProfile();
     saveRewardsRaw(p.id, old());
     expect(getRewards(p)).toEqual(old());
     expect(earnedCount(p)).toBe(24);
-    expect(STICKER_COUNT - earnedCount(p)).toBe(12);
+    expect(STICKER_COUNT).toBeGreaterThan(24);
   });
-  it('the next 12 rewards are stickers 25 to 36, then gold stars continue from 3', () => {
+  it('the next rewards are the stickers from 25 on, then gold stars continue from 3', () => {
+    const rest = Array.from({ length: STICKER_COUNT - 24 }, (_, i) => 25 + i);
     const p = freshProfile();
     saveRewardsRaw(p.id, old());
-    const got = Array.from({ length: 13 }, () => awardSticker(p, 'mock', at(2026, 12, 25)));
-    expect(got.slice(0, 12).map((s) => s.n)).toEqual([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
-    expect(got[12]).toEqual({ n: null, gold: 4, reason: 'mock' });
+    const got = Array.from({ length: rest.length + 1 }, () => awardSticker(p, 'mock', at(2026, 12, 25)));
+    expect(got.slice(0, -1).map((s) => s.n)).toEqual(rest);
+    expect(got.at(-1)).toEqual({ n: null, gold: 4, reason: 'mock' });
     const r = getRewards(p);
     for (let n = 1; n <= 24; n++) expect(r.stickers[n]).toEqual(old().stickers[n]);
-    expect(r.unseen).toEqual([24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
+    expect(r.unseen).toEqual([24, ...rest]);
   });
+});
+
+it('every sticker of the album has its picture', () => {
+  for (let n = 1; n <= STICKER_COUNT; n++) expect(fs.existsSync(path.resolve(__dirname, `../../public/art/stickers/sticker-${String(n).padStart(2, '0')}.webp`)), `sticker ${n}`).toBe(true);
 });
 
 describe('storage-backed API', () => {

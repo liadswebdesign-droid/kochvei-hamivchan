@@ -28,7 +28,7 @@ export const COMPANION_ALIASES = { dragon: 'baby-dragon', rocket: 'kitten-astron
 export const companionId = (id) => COMPANION_ALIASES[id] || id;
 
 // ---- T5: sticker album + mini-games ---------------------------------------------------------------------------------
-export const STICKER_COUNT = 36; // public/art/stickers/sticker-01..36.webp (25–36: space, added for Stage B)
+export const STICKER_COUNT = 60; // public/art/stickers/sticker-01..60.webp (25–36: space, added for Stage B; 37–60: added 2027-01)
 export const STREAK_MILESTONES = [2, 4, 6, 8, 10];
 export const STICKER_EVERY_SESSIONS = 5;
 export const CHAPTER_PASS = 0.6; // share of right answers that makes a space chapter a success: fanfare and a sticker
